@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>COMS-1 | Satellite Observatory</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<link rel="stylesheet" href="/assets/styles.css?v=20261110-final-release-1">
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand"><div class="brandmark">C</div><div><b>SDR ESA PROJECT</b><small>COMS-1 · WEATHER SATELLITE ANALYSIS</small></div></div>
+    <div class="side-label">WORKSPACE</div>
+    <div class="nav active"><span>◉</span> Satellite analysis</div>
+    <div class="nav" id="compareNav" role="button" tabindex="0"><span>◷</span> Multi-channel viewer</div>
+    <div class="nav" id="falseColorNav" role="button" tabindex="0"><span>◈</span> False-colour composites</div>
+    <div class="nav" id="cloudNav" role="button" tabindex="0"><span>◉</span> Cloud segmentation</div>
+    <div class="nav" id="trackingNav" role="button" tabindex="0"><span>↗</span> Cloud region tracking</div>
+    <div class="nav" id="mapNav" role="button" tabindex="0"><span>⌖</span> Geographic map</div>
+    <div class="nav" id="temporalNav" role="button" tabindex="0"><span>▤</span> Temporal analysis</div>
+    <div class="nav" id="statsNav" role="button" tabindex="0"><span>▥</span> Statistics dashboard</div>
+    <div class="nav" id="animationNav" role="button" tabindex="0"><span>▶</span> Time-lapse replay</div>
+    <div class="nav" id="trackMapNav" role="button" tabindex="0"><span>⌖</span> Track map explorer</div>
+    <div class="nav" id="reportNav" role="button" tabindex="0"><span>▧</span> Report generator</div>
+    <div class="nav" id="datasetNav" role="button" tabindex="0"><span>▦</span> Dataset explorer</div>
+    <div class="side-label intelligence-nav-label">ATMOSPHERIC INTELLIGENCE</div>
+    <div class="nav" id="precipNav" role="button" tabindex="0"><span>☂</span> Precipitation intelligence</div>
+    <div class="nav" id="predictionNav" role="button" tabindex="0"><span>◌</span> Image prediction</div>
+    <div class="nav" id="hotspotNav" role="button" tabindex="0"><span>⌖</span> Risk hotspots</div>
+    <div class="nav" id="compassNav" role="button" tabindex="0"><span>✥</span> Cloud-motion compass</div>
+    <div class="side-bottom"><div class="status-dot"></div><div><b>ARCHIVE MODE</b><small>12 MAY 2019 · HISTORICAL</small></div></div>
+  </aside>
+  <main class="main">
+    <header class="topbar"><div><div class="eyebrow">GEO-KOMPSAT-1 / METEOROLOGICAL SATELLITE ANALYSIS</div><h1>SDR ESA Project</h1></div><div class="top-right"><span class="mission">COMS-1 · 128.2°E*</span></div></header>
+    <section class="notice"><span class="notice-beacon" aria-hidden="true"></span><b>ARCHIVE · 12 MAY 2019</b><span>Historical reconstructed imagery</span></section>
+    <section id="analysisWorkspace">
+    <section class="controls panel">
+      <div class="control"><label>OBSERVATION</label><select id="epoch"></select></div>
+      <div class="control"><label>SPECTRAL CHANNEL</label><select id="channel"><option value="IR1">IR1 · 10.8 μm</option><option value="SWIR">SWIR · 3.7 μm</option><option value="WV">WV · 6.7 μm</option></select></div>
+      <div class="control"><label>DISPLAY PRODUCT</label><select id="product"><option value="dn">Original grayscale DN</option><option value="bt">Provisional LUT-mapped brightness temperature (°C)</option></select></div>
+      <div class="control"><label>IMAGE</label><div class="resolution" id="resolution">—</div></div>
+    </section>
+
+    <section class="grid-main">
+      <div class="panel image-panel">
+        <div class="panel-head"><div><div class="eyebrow">SATELLITE IMAGE</div><h2 id="imageTitle">Infrared window</h2></div><span class="tag" id="imageTag">IR1</span></div>
+        <div class="image-stage"><img id="satImage" alt="Selected COMS-1 satellite image"><div class="image-overlay"><span id="imageTime">—</span><span id="imageMode">RAW DIGITAL COUNTS</span></div></div>
+        <div class="image-foot"><span>Source: supplied reconstructed LRIT composite</span><span id="pixelInfo">1547 px wide</span></div>
+        <div class="coordinate-readout" id="coordinateReadout">Click a visible point on the satellite image to inspect its latitude / longitude.</div>
+      </div>
+      <div class="panel metrics-panel">
+        <div class="eyebrow">PIXEL-LEVEL ANALYSIS</div><h2>Channel diagnostics</h2>
+        <div class="metric-primary"><small id="metricLabel">MEAN LUT-MAPPED BRIGHTNESS TEMPERATURE</small><div><strong id="mean">—</strong><em id="unit">K</em></div><small id="metricSub">LRIT Type-3 LUT applied to reconstructed PNG values · provisional</small></div>
+        <div class="metric-row"><span>Minimum</span><b id="min">—</b></div>
+        <div class="metric-row"><span>Median</span><b id="median">—</b></div>
+        <div class="metric-row"><span>Maximum</span><b id="max">—</b></div>
+        <div class="metric-row"><span>Valid pixels</span><b id="valid">—</b></div>
+        <div class="metric-row"><span>DN 0 (unclassified)</span><b id="dn0">—</b></div>
+        <div class="metric-row"><span>DN 238–255 (invalid LUT)</span><b id="invalid">—</b></div>
+        <div class="metric-note" id="interpretation">Choose an observation and channel.</div>
+      </div>
+    </section>
+    <section class="panel lower">
+      <div class="panel-head"><div><div class="eyebrow">IR1 THRESHOLD DIAGNOSTIC</div><h2>Pixels mapped below −38.15 °C</h2></div><span class="tag">EXPLORATORY</span></div>
+      <div class="cold-wrap"><div class="cold-number"><strong id="coldFraction">—</strong><span>%</span></div><div class="cold-text"><b>Pixels mapped below −38.15 °C</b></div></div>
+      <div class="bar-track"><div id="coldBar"></div></div>
+    </section>
+    </section>
+    <section class="overview-timeline panel" id="overviewTimeline" aria-label="Observation timeline">
+      <button type="button" id="overviewPrev" aria-label="Previous observation">‹</button>
+      <button type="button" id="overviewPlay" aria-label="Play observations">▶</button>
+      <div class="overview-track">
+        <div class="overview-track-head"><span>OBSERVATION SEQUENCE</span><b id="overviewTime">09:24:10 UTC</b></div>
+        <input id="overviewRange" type="range" min="0" max="2" step="1" value="0" aria-label="Select observation">
+        <div class="overview-ticks"><span>09:24 UTC</span><span>09:39 UTC</span><span>09:54 UTC</span></div>
+      </div>
+      <button type="button" id="overviewNext" aria-label="Next observation">›</button>
+      <span class="overview-count">3 OBSERVATIONS</span>
+    </section>
+    <section id="compareWorkspace" class="compare-workspace" hidden>
+      <div class="map-heading"><div><div class="eyebrow">SPECTRAL COMPARISON / SYNCHRONIZED GEOGRAPHIC VIEW</div><h2>Multi-channel viewer</h2></div></div>
+      <div class="panel compare-controls">
+        <div class="control"><label>OBSERVATION TIME · UTC</label><select id="compareEpoch"></select></div>
+        <div class="control"><label>DISPLAY PRODUCT</label><select id="compareProduct"><option value="dn">Original grayscale DN</option><option value="enhanced" selected>Enhanced contrast · 2–98% stretch</option><option value="bt">Provisional LUT-mapped temperature</option></select></div>
+        <div class="control"><label>OVERLAY OPACITY</label><input id="compareOpacity" type="range" min="25" max="100" value="88"><span id="compareOpacityValue">88%</span></div>
+        <div class="control"><label>MAP CONTROLS</label><button id="compareFit" type="button">Fit all channel footprints</button></div>
+      </div>
+      <div class="compare-grid">
+        <article class="panel compare-card"><div class="compare-card-head"><div><div class="eyebrow">CHANNEL A</div><h3>Infrared window · 10.8 μm</h3></div><select class="compare-channel" id="compareChannel0" aria-label="Channel A"></select></div><div class="compare-map" id="compareMap0"></div><div class="compare-caption" id="compareCaption0">Loading…</div></article>
+        <article class="panel compare-card"><div class="compare-card-head"><div><div class="eyebrow">CHANNEL B</div><h3>Water vapour · 6.7 μm</h3></div><select class="compare-channel" id="compareChannel1" aria-label="Channel B"></select></div><div class="compare-map" id="compareMap1"></div><div class="compare-caption" id="compareCaption1">Loading…</div></article>
+        <article class="panel compare-card"><div class="compare-card-head"><div><div class="eyebrow">CHANNEL C</div><h3>Shortwave infrared · 3.7 μm</h3></div><select class="compare-channel" id="compareChannel2" aria-label="Channel C"></select></div><div class="compare-map" id="compareMap2"></div><div class="compare-caption" id="compareCaption2">Loading…</div></article>
+      </div>
+      <div class="panel compare-coordinate" id="compareCoordinateReadout">Move the pointer over any map to inspect the same geographic coordinate across all three channels. Click to pin the coordinate.</div>
+      <div class="panel map-footnote"><b>This is the property of Velvox pvt. ltd.</b></div>
+    </section>
+    <section id="mapWorkspace" class="map-workspace" hidden>
+      <div class="map-heading"><div><div class="eyebrow">GEOGRAPHIC VISUALIZATION / WEB MERCATOR</div><h2>Satellite image on geographic map</h2><p>Historical COMS-1 imagery reprojected from its geostationary scan grid.</p></div></div>
+      <div class="panel map-controls">
+        <div class="control"><label>OBSERVATION</label><select id="mapEpoch"></select></div>
+        <div class="control"><label>SPECTRAL CHANNEL</label><select id="mapChannel"><option value="IR1">IR1 · 10.8 μm</option><option value="SWIR">SWIR · 3.7 μm</option><option value="WV">WV · 6.7 μm</option></select></div>
+        <div class="control"><label>MAP PRODUCT</label><select id="mapProduct"><option value="dn">Original grayscale DN</option><option value="enhanced" selected>Enhanced contrast · 2–98% stretch</option><option value="bt">Provisional LUT-mapped temperature</option></select></div>
+      </div>
+      <div class="panel map-panel">
+        <div class="map-status" id="mapStatus">Preparing geographic overlay…</div>
+        <div id="geographicMap" aria-label="Geographic map with COMS-1 satellite image overlay"></div>
+      </div>
+      <div class="panel map-footnote"><b>Geographic placement limitations</b><p>The overlay is reprojected to Web Mercator using the GEOS navigation metadata in the supplied LRIT headers. Surface intersection is assumed. Cloud-top parallax, terrain elevation, and independent ground-control validation are not yet included. Temperature display remains provisional because original DN preservation through the compressed-image decoder is unverified.</p></div>
+    </section>
+    <section id="statsWorkspace" class="addon-workspace" hidden>
+      <div class="map-heading"><div><div class="eyebrow">ARCHIVE ANALYTICS / SUMMARY STATISTICS</div><h2>Cloud statistics dashboard</h2><p>Exploratory statistics calculated from reconstructed grayscale DN and candidate region tracks.</p></div></div>
+      <div class="panel addon-controls"><div class="control"><label>SEGMENTATION PERCENTILE</label><input id="statsPercentile" type="number" min="5" max="95" value="65"></div><div class="control"><label>REGION POLARITY</label><select id="statsPolarity"><option value="bright">Brighter DN regions</option><option value="dark">Darker DN regions</option></select></div><div class="control"><label>MINIMUM AREA · PIXELS</label><input id="statsMinArea" type="number" min="10" value="80"></div><div class="control"><label>REFRESH</label><button id="statsRun" type="button">Calculate statistics</button></div></div>
+      <div class="addon-kpis" id="statsKpis"><div class="track-compare-empty">Calculate statistics to populate this dashboard.</div></div>
+      <div class="addon-chart-grid"><article class="panel addon-card"><h3>Region counts by channel</h3><div id="statsChannelChart" class="addon-chart"></div></article><article class="panel addon-card"><h3>Track persistence distribution</h3><div id="statsPersistenceChart" class="addon-chart"></div></article><article class="panel addon-card"><h3>Mean region area by observation</h3><div id="statsAreaChart" class="addon-chart"></div></article><article class="panel addon-card"><h3>Mean reconstructed DN by channel</h3><div id="statsDnChart" class="addon-chart"></div></article></div>
+      
+    </section>
+
+    <section id="animationWorkspace" class="addon-workspace" hidden>
+      <div class="map-heading"><div><div class="eyebrow">TEMPORAL VISUALIZATION / IMAGE REPLAY</div><h2>Time-lapse satellite animation</h2><p>Replay the three historical observations for a selected spectral channel.</p></div></div>
+      <div class="panel addon-controls"><div class="control"><label>CHANNEL</label><select id="animChannel"><option value="IR1">IR1 · 10.8 μm</option><option value="WV">WV · 6.7 μm</option><option value="SWIR">SWIR · 3.7 μm</option></select></div><div class="control"><label>FRAME RATE</label><select id="animSpeed"><option value="1800">Slow · 1.8 s</option><option value="1000" selected>Normal · 1.0 s</option><option value="450">Fast · 0.45 s</option></select></div><div class="control"><label>PLAYBACK</label><div class="addon-buttons"><button id="animPlay" type="button">▶ Play</button><button id="animPrev" type="button">← Previous</button><button id="animNext" type="button">Next →</button></div></div></div>
+      <article class="panel addon-card"><div class="panel-head"><div><div class="eyebrow">CURRENT FRAME</div><h3 id="animTitle">Select a channel</h3></div><span class="tag" id="animCounter">1 / 3</span></div><div class="anim-stage"><img id="animImage" alt="Historical COMS-1 time-lapse frame"></div><input id="animRange" type="range" min="0" max="2" step="1" value="0"><div class="timeline-ticks"><span>09:24:10 UTC</span><span>09:39:20 UTC</span><span>09:54:10 UTC</span></div><div class="addon-note-text">Frame-to-frame changes are displayed as reconstructed image sequences. They are not calibrated temporal radiance changes or validated atmospheric motion.</div></article>
+    </section>
+
+    <section id="trackMapWorkspace" class="addon-workspace" hidden>
+      <div class="map-heading"><div><div class="eyebrow">GEOGRAPHIC VISUALIZATION / CANDIDATE ASSOCIATIONS</div><h2>Interactive track map</h2><p>Plot segmented-region centroids and candidate association paths for one spectral channel.</p></div></div>
+      <div class="panel addon-controls"><div class="control"><label>CHANNEL</label><select id="trackMapChannel"><option value="IR1">IR1 · 10.8 μm</option><option value="WV">WV · 6.7 μm</option><option value="SWIR">SWIR · 3.7 μm</option></select></div><div class="control"><label>TRACK FILTER</label><select id="trackMapFilter"><option value="all">All candidate tracks</option><option value="persistent">Persistent · 3/3</option><option value="multi">Multi-observation</option><option value="single">Single-observation</option></select></div><div class="control"><label>MAXIMUM TRACKS</label><select id="trackMapLimit"><option>50</option><option selected>150</option><option>300</option><option>1000</option></select></div><div class="control"><label>LOAD</label><button id="trackMapRun" type="button">Plot tracks</button></div></div>
+      <div class="panel map-panel"><div class="map-status" id="trackMapStatus">Load candidate tracks to plot them.</div><div id="trackMapCanvas" class="track-map-canvas"></div></div>
+      
+    </section>
+
+    <section id="reportWorkspace" class="addon-workspace" hidden>
+      <div class="map-heading"><div><div class="eyebrow">OUTPUT / DOCUMENTATION</div><h2>Analysis report generator</h2><p>Create a downloadable HTML research report containing dataset details, selected analysis settings, channel statistics and track inventory summaries.</p></div></div>
+      <div class="panel addon-controls"><div class="control"><label>TRACKING CHANNEL</label><select id="reportChannel"><option value="IR1">IR1 · 10.8 μm</option><option value="WV">WV · 6.7 μm</option><option value="SWIR">SWIR · 3.7 μm</option></select></div><div class="control"><label>INCLUDE TRACK INVENTORY</label><select id="reportTracks"><option value="yes">Yes</option><option value="no">No</option></select></div><div class="control"><label>OUTPUT</label><button id="reportGenerate" type="button">Generate report</button></div></div>
+      <div class="panel addon-card"><div class="panel-head"><div><div class="eyebrow">REPORT PREVIEW</div><h3 id="reportTitle">COMS-1 historical image analysis</h3></div><button id="reportDownload" type="button" disabled>↓ Download HTML report</button></div><div id="reportPreview" class="report-preview">Generate the report to preview its contents.</div></div>
+    </section>
+
+    <section id="datasetWorkspace" class="addon-workspace" hidden>
+      <div class="map-heading"><div><div class="eyebrow">ARCHIVE CATALOG / DATA DISCOVERY</div><h2>Dataset explorer</h2><p>Browse the reconstructed image collection by timestamp, channel and image metadata.</p></div></div>
+      <div class="addon-kpis" id="datasetKpis"></div>
+      <div class="panel addon-controls"><div class="control"><label>OBSERVATION</label><select id="datasetEpoch"><option value="all">All observations</option></select></div><div class="control"><label>CHANNEL</label><select id="datasetChannel"><option value="all">All channels</option><option value="IR1">IR1</option><option value="WV">WV</option><option value="SWIR">SWIR</option></select></div><div class="control"><label>SEARCH</label><input id="datasetSearch" type="search" placeholder="Image ID or filename"></div><div class="control"><label>EXPORT</label><button id="datasetExport" type="button">Export catalog CSV</button></div></div>
+      <div class="panel addon-card"><div class="panel-head"><div><div class="eyebrow">IMAGE INVENTORY</div><h3 id="datasetCount">Available observations</h3></div></div><div class="cloud-table-wrap"><table class="cloud-table"><thead><tr><th>Timestamp UTC</th><th>Channel</th><th>Image ID</th><th>Dimensions</th><th>File</th><th>Open</th></tr></thead><tbody id="datasetRows"></tbody></table></div></div>
+    </section>
+
+    <section id="falseColorWorkspace" class="falsecolor-workspace" hidden>
+      <div class="map-heading"><div><div class="eyebrow">MULTI-SPECTRAL IMAGE PRODUCT / RGB COMPOSITE</div><h2>False-colour composite generator</h2><p>Combine IR1, WV and SWIR into one exploratory RGB image for visual interpretation of cloud and atmospheric patterns.</p></div></div>
+      <div class="panel falsecolor-controls">
+        <div class="control"><label>OBSERVATION TIME · UTC</label><select id="falseColorEpoch"></select></div>
+        <div class="control"><label>RED CHANNEL</label><select id="falseColorRed"><option value="IR1" selected>IR1 · 10.8 μm</option><option value="WV">WV · 6.7 μm</option><option value="SWIR">SWIR · 3.7 μm</option></select></div>
+        <div class="control"><label>GREEN CHANNEL</label><select id="falseColorGreen"><option value="IR1">IR1 · 10.8 μm</option><option value="WV" selected>WV · 6.7 μm</option><option value="SWIR">SWIR · 3.7 μm</option></select></div>
+        <div class="control"><label>BLUE CHANNEL</label><select id="falseColorBlue"><option value="IR1">IR1 · 10.8 μm</option><option value="WV">WV · 6.7 μm</option><option value="SWIR" selected>SWIR · 3.7 μm</option></select></div>
+        <div class="control"><label>DISPLAY</label><button id="falseColorGenerate" type="button">Generate composite</button></div>
+      </div>
+      <article class="panel falsecolor-result">
+        <div class="panel-head"><div><div class="eyebrow">RGB FALSE-COLOUR PRODUCT</div><h3 id="falseColorTitle">Select an observation and generate</h3></div><a id="falseColorDownload" class="download-link" href="#" download="COMS1_false_colour.png" hidden>↓ Download PNG</a></div>
+        <div class="falsecolor-stage"><img id="falseColorImage" alt="COMS-1 false-colour composite"></div>
+        <div class="falsecolor-status" id="falseColorStatus">Waiting for composite generation.</div>
+        <div class="falsecolor-stats" id="falseColorStats"></div>
+      </article>
+      <div class="panel map-footnote"><b>How this product is made</b><p>Each channel is independently sampled by nearest neighbour onto a shared geographic grid. Each RGB channel receives its own 2nd–98th percentile display stretch. The RGB mapping is configurable; default is IR1 → red, WV → green, SWIR → blue. This is an exploratory display product made from reconstructed grayscale DN, not calibrated radiance, reflectance or physical colour. The common footprint is limited by the smallest channel image at the selected timestamp.</p></div>
+    </section>
+
+    <section id="trackingWorkspace" class="tracking-workspace" hidden>
+      <div class="map-heading"><div><div class="eyebrow">IMAGE ANALYSIS / TEMPORAL ASSOCIATION</div><h2>Cloud region tracking</h2><p>Associate segmented image regions across the three historical observations and inspect candidate track continuity, area change and apparent centroid displacement.</p></div></div>
+      <div class="panel tracking-controls">
+        <div class="control"><label>CHANNEL</label><select id="trackingChannel"><option value="IR1">IR1 · 10.8 μm</option><option value="WV">WV · 6.7 μm</option><option value="SWIR">SWIR · 3.7 μm</option></select></div>
+        <div class="control"><label>THRESHOLD PERCENTILE</label><input id="trackingPercentile" type="number" min="5" max="95" value="65"></div>
+        <div class="control"><label>REGION POLARITY</label><select id="trackingPolarity"><option value="bright">Brighter DN regions</option><option value="dark">Darker DN regions</option></select></div>
+        <div class="control"><label>MINIMUM AREA · PIXELS</label><input id="trackingMinArea" type="number" min="10" max="10000" value="80"></div>
+        <div class="control"><label>MAX MATCH DISTANCE · KM</label><input id="trackingMaxDistance" type="number" min="25" max="1000" value="250"></div>
+        <div class="control"><label>RUN</label><button id="trackingRun" type="button">Track regions</button></div>
+      </div>
+      <div class="tracking-status" id="trackingStatus">Choose settings and run region tracking.</div>
+      <div class="falsecolor-stats" id="trackingStats"></div>
+      <div class="tracking-pairs" id="trackingPairs"></div>
+      <article class="panel tracking-inventory"><div class="panel-head"><div><div class="eyebrow">CANDIDATE TRACK INVENTORY</div><h3>Region associations across observations</h3></div><button id="trackingCsvExport" type="button" disabled>↓ Export tracks CSV</button></div>
+        <div class="cloud-table-wrap"><table class="cloud-table"><thead><tr><th>Track</th><th>Status</th><th>Obs.</th><th>Start region</th><th>End region</th><th>Displacement km</th><th>Apparent speed km/h</th><th>Area change %</th></tr></thead><tbody id="trackingInventory"><tr><td colspan="8">Run tracking to populate candidate tracks.</td></tr></tbody></table></div>
+      </article>
+      <article class="panel track-comparison" id="trackComparison">
+        <div class="panel-head"><div><div class="eyebrow">TRACK ANALYTICS / SIDE-BY-SIDE COMPARISON</div><h3>Compare candidate tracks</h3></div><button id="trackCompareRun" type="button" disabled>Compare tracks</button></div>
+        <p class="track-compare-intro">Choose two candidate tracks from the current tracking run. Compare their observation continuity, region size, mean DN and geographic centroid displacement. Values describe candidate image-region associations, not verified cloud identities.</p>
+        <div class="track-compare-controls">
+          <div class="control"><label>TRACK A</label><select id="trackCompareA" disabled><option value="">Run tracking first</option></select></div>
+          <div class="control"><label>TRACK B</label><select id="trackCompareB" disabled><option value="">Run tracking first</option></select></div>
+        </div>
+        <div id="trackCompareOutput" class="track-compare-output"><div class="track-compare-empty">Run region tracking, choose two tracks and select Compare tracks.</div></div>
+      </article>
+      <article class="panel cloud-classification" id="cloudClassification">
+        <div class="panel-head"><div><div class="eyebrow">IMAGE FEATURE ANALYTICS / EXPLORATORY CLASSIFICATION</div><h3>Cloud-region classification</h3></div><button id="cloudClassExport" type="button" disabled>↓ Export classification CSV</button></div>
+        <p class="track-compare-intro">Assigns descriptive image-region classes using segmented area, reconstructed DN intensity, observation persistence and area evolution. These are heuristic image-feature labels, not meteorological cloud types.</p>
+        <div class="cloud-class-controls"><div class="control"><label>CLASS FILTER</label><select id="cloudClassFilter"><option value="all">All classes</option></select></div><div class="control"><label>REGION SEARCH</label><input id="cloudClassSearch" type="search" placeholder="Track or region ID"></div><div class="control"><label>CLASSIFY</label><button id="cloudClassRun" type="button" disabled>Classify regions</button></div></div>
+        <div class="falsecolor-stats" id="cloudClassStats"><div class="track-compare-empty">Run region tracking first, then classify the detected regions.</div></div>
+        <div id="cloudClassOutput" class="cloud-class-output"><div class="track-compare-empty">Classification results will appear here.</div></div>
+        <p class="track-explorer-note">Classification rules are transparent heuristics based on reconstructed grayscale DN and candidate track metadata. They do not identify validated cloud genera, precipitation, cloud height or atmospheric conditions.</p>
+      </article>
+      <article class="panel track-explorer" id="trackExplorer" hidden>
+        <div class="panel-head">
+          <div><div class="eyebrow">VISUAL TRACK EXPLORER / SELECTED CANDIDATE</div><h3 id="trackExplorerTitle">Select a candidate track from the inventory</h3></div>
+          <button id="trackHistoryExport" type="button" disabled>↓ Export selected history CSV</button>
+        </div>
+        <div class="track-explorer-summary" id="trackExplorerSummary"></div>
+        <div class="track-path-wrap">
+          <div class="track-section-title">CENTROID PATH · GEOGRAPHIC COORDINATES</div>
+          <div id="trackPath" class="track-path"><span>Select a track to plot its observed centroids.</span></div>
+          <div class="track-path-legend"><span>● 09:24 UTC</span><span>● 09:39 UTC</span><span>● 09:54 UTC</span><span>Dashed segments indicate candidate association only.</span></div>
+        </div>
+        <div class="track-section-title">REGION APPEARANCE AT EACH OBSERVATION</div>
+        <div class="track-observation-grid" id="trackObservationGrid"></div>
+        <div class="track-multichannel-wrap">
+          <div class="track-section-title">MULTI-CHANNEL TRACK CONTEXT · 3 OBSERVATIONS × 3 CHANNELS</div>
+          <p class="track-multichannel-intro" id="trackMultiChannelIntro">Cross-channel context at the selected track's geographic position. Segmentation outlines are shown only for the channel used to generate this track.</p>
+          <div class="track-multichannel-grid" id="trackMultiChannelGrid"><span>Select a candidate track to load multi-channel context.</span></div>
+        </div>
+        <div class="track-section-title">TRACK HISTORY</div>
+        <div class="cloud-table-wrap"><table class="cloud-table"><thead><tr><th>Observation</th><th>Region</th><th>Area px</th><th>Mean DN</th><th>Centroid x,y</th><th>Latitude</th><th>Longitude</th><th>Step displacement km</th><th>Apparent speed km/h</th><th>Area change %</th></tr></thead><tbody id="trackHistoryTable"><tr><td colspan="10">Select a track.</td></tr></tbody></table></div>
+        <p class="track-explorer-note">Candidate region associations only; apparent displacement is not wind speed.</p>
+      </article>
+    </section>
+
+    <section id="cloudWorkspace" class="cloud-workspace" hidden>
+      <div class="map-heading"><div><div class="eyebrow">IMAGE ANALYSIS / REGION INVENTORY</div><h2>Cloud detection & segmentation</h2><p>Generate exploratory image regions from reconstructed grayscale DN, inspect their size and location, and export a region inventory.</p></div></div>
+      <div class="panel cloud-controls">
+        <div class="control"><label>OBSERVATION</label><select id="cloudEpoch"></select></div>
+        <div class="control"><label>CHANNEL</label><select id="cloudChannel"><option value="IR1">IR1 · 10.8 μm</option><option value="WV">WV · 6.7 μm</option><option value="SWIR">SWIR · 3.7 μm</option></select></div>
+        <div class="control"><label>THRESHOLD PERCENTILE</label><input id="cloudPercentile" type="number" min="5" max="95" value="65"></div>
+        <div class="control"><label>REGION POLARITY</label><select id="cloudPolarity"><option value="bright">Brighter DN regions</option><option value="dark">Darker DN regions</option></select></div>
+        <div class="control"><label>MINIMUM AREA · PIXELS</label><input id="cloudMinArea" type="number" min="10" max="10000" value="80"></div>
+        <div class="control"><label>RUN</label><button id="cloudRun" type="button">Detect regions</button></div>
+      </div>
+      <article class="panel cloud-result"><div class="panel-head"><div><div class="eyebrow">SEGMENTATION OVERLAY</div><h3 id="cloudResultTitle">Select settings and detect regions</h3></div><a id="cloudMaskDownload" class="download-link" href="#" download="COMS1_cloud_mask.png" hidden>↓ Download mask PNG</a></div>
+        <div class="cloud-image-stage"><img id="cloudSourceImage" alt="Selected satellite channel"><img id="cloudMaskImage" alt="Detected region overlay"></div>
+        <div class="falsecolor-status" id="cloudStatus">Segmentation has not been run.</div>
+        <div class="falsecolor-stats" id="cloudStats"></div>
+      </article>
+      <article class="panel cloud-inventory"><div class="panel-head"><div><div class="eyebrow">DETECTED REGION INVENTORY</div><h3>Connected image regions</h3></div><button id="cloudCsvExport" type="button" disabled>↓ Export inventory CSV</button></div><div class="cloud-table-wrap"><table class="cloud-table"><thead><tr><th>ID</th><th>Area px</th><th>Mean DN</th><th>Centroid x,y</th><th>Latitude</th><th>Longitude</th></tr></thead><tbody id="cloudInventory"><tr><td colspan="6">Run segmentation to populate the inventory.</td></tr></tbody></table></div></article>
+      <article class="panel region-explorer" id="regionExplorer" hidden>
+        <div class="panel-head"><div><div class="eyebrow">SELECTED REGION / MULTI-CHANNEL CONTEXT</div><h3 id="regionExplorerTitle">Select a region from the inventory</h3></div><span class="archive-pill">GEOGRAPHICALLY MATCHED</span></div>
+        <div class="region-detail-grid" id="regionDetailGrid"></div>
+        <div class="region-context-heading"><b>Same geographic location across observations and channels</b><span>Selected region is outlined in red; each channel is independently contrast-stretched.</span></div>
+        <div class="region-context-grid" id="regionContextGrid"></div>
+        <div class="falsecolor-status">These are geographic context crops around the selected region centroid. They do not imply that the same cloud object persists across timestamps.</div>
+      </article>
+      <div class="panel map-footnote"><b>Interpretation</b><p>Regions are generated by percentile thresholding followed by 8-connected component labelling. They are candidate image regions, not validated meteorological cloud objects. Pixel area is not geographic area; reconstructed DN values and threshold behaviour are provisional.</p></div>
+    </section>
+    <section id="temporalWorkspace" class="temporal-workspace" hidden>
+      <div class="map-heading"><div><div class="eyebrow">TIME SERIES / RECONSTRUCTED LRIT OBSERVATIONS</div><h2>Temporal analysis</h2><p>Replay the three historical observations and compare adjacent observations after navigation-based geographic co-registration.</p></div></div>
+      <div class="panel temporal-controls">
+        <div class="control"><label>SPECTRAL CHANNEL</label><select id="temporalChannel"><option value="IR1">IR1 · 10.8 μm</option><option value="WV">WV · 6.7 μm</option><option value="SWIR">SWIR · 3.7 μm</option></select></div>
+        <div class="control"><label>PLAYBACK SPEED</label><select id="temporalSpeed"><option value="1800">0.5× · slow</option><option value="900" selected>1× · normal</option><option value="450">2× · fast</option></select></div>
+        <div class="control"><label>PLAYBACK</label><div class="temporal-buttons"><button id="temporalPlay" type="button">▶ Play</button><button id="temporalPrev" type="button">← Previous</button><button id="temporalNext" type="button">Next →</button></div></div>
+      </div>
+      <div class="panel timeline-panel">
+        <div class="timeline-labels"><span>OBSERVATION TIMELINE · UTC</span><b id="temporalTimeLabel">—</b></div>
+        <input id="temporalRange" type="range" min="0" max="2" step="1" value="0">
+        <div class="timeline-ticks"><span>09:24:10</span><span>09:39:20</span><span>09:54:10</span></div>
+      </div>
+      <div class="temporal-grid">
+        <article class="panel temporal-image-card"><div class="panel-head"><div><div class="eyebrow">SELECTED OBSERVATION</div><h3 id="temporalImageTitle">IR1 · 09:24:10 UTC</h3></div><span class="tag">RECONSTRUCTED DN</span></div><div class="temporal-image-stage"><img id="temporalImage" alt="Selected historical satellite observation"></div><div class="temporal-caption" id="temporalImageCaption">—</div></article>
+        <article class="panel temporal-diff-card"><div class="panel-head"><div><div class="eyebrow">CHANGE FROM PREVIOUS OBSERVATION</div><h3 id="temporalDiffTitle">No previous observation</h3></div><span class="tag">GEOGRAPHICALLY REGISTERED ΔDN</span></div><div class="temporal-image-stage"><img id="temporalDifference" alt="Difference image between adjacent observations"></div><div class="temporal-caption" id="temporalDiffCaption">Select the second or third time step to calculate a geographically registered difference.</div><div class="difference-legend"><span>Lower DN</span><i></i><span>Higher DN</span></div></article>
+      </div>
+      <article class="panel temporal-motion-card"><div class="panel-head"><div><div class="eyebrow">APPARENT CLOUD-FEATURE DISPLACEMENT</div><h3 id="temporalMotionTitle">Cloud-motion tracking requires two observations</h3></div><span class="tag">APPARENT MOTION</span></div><div class="temporal-motion-stage"><img id="temporalMotionImage" alt="Sparse apparent cloud-feature displacement vectors"></div><div class="temporal-caption" id="temporalMotionCaption">Select the second or third timestamp to estimate apparent image-feature displacement using sparse normalized cross-correlation.</div><div class="temporal-motion-stats"><span>ACCEPTED VECTORS <b id="motionVectorCount">—</b></span><span>MEAN NCC <b id="motionMeanNcc">—</b></span><span>MEDIAN SHIFT <b id="motionMedianShift">—</b></span></div>
+        <div class="motion-qc-grid motion-distance-grid">
+          <div class="motion-qc-stat"><small>HIGH-CONFIDENCE MEDIAN APPARENT SPEED</small><b id="motionMedianSpeed">—</b></div>
+          <div class="motion-qc-stat"><small>HIGH-CONFIDENCE MEDIAN DISPLACEMENT</small><b id="motionMedianDistance">—</b></div>
+          <div class="motion-qc-stat"><small>HIGH-CONFIDENCE MEAN BEARING</small><b id="motionMeanBearing">—</b></div>
+        </div>
+        <div class="motion-distance-note" id="motionSummaryNote">Headline statistics use high-confidence vectors only; moderate-confidence vectors are excluded.</div>
+        <div class="motion-distance-note">Geographic displacement and speed describe apparent image-feature movement only. They are not wind measurements; cloud-height assignment and parallax correction are not available.</div>
+        <div class="motion-qc-grid">
+          <div class="motion-qc-stat"><small>TESTED BLOCKS</small><b id="motionBlocksTested">—</b></div>
+          <div class="motion-qc-stat"><small>MOVING CANDIDATES</small><b id="motionCandidates">—</b></div>
+          <div class="motion-qc-stat"><small>ACCEPTED · HIGH</small><b id="motionHigh">—</b></div>
+          <div class="motion-qc-stat"><small>ACCEPTED · MODERATE</small><b id="motionModerate">—</b></div>
+          <div class="motion-qc-stat"><small>REJECTED · SPATIAL</small><b id="motionSpatialRejected">—</b></div>
+        </div>
+        <div class="motion-qc-details" id="motionQcDetails">Rejection breakdown will appear when a pair is selected.</div>
+        <div class="motion-confidence-legend"><span><i class="motion-dot high"></i>High correlation quality</span><span><i class="motion-dot moderate"></i>Moderate correlation quality</span><span><i class="motion-arrow"></i>Apparent displacement</span></div>
+        <div class="motion-export-row"><button id="motionExportCsv" type="button" disabled>↓ Export accepted vectors (CSV)</button><span id="motionExportStatus">Select a channel and time pair to enable export.</span></div>
+        <section class="vector-audit" id="vectorAuditPanel" hidden>
+          <div class="eyebrow">INDIVIDUAL VECTOR AUDIT</div>
+          <div class="vector-audit-controls"><label for="vectorAuditSelect">Accepted vector</label><select id="vectorAuditSelect"></select></div>
+          <div class="vector-audit-patches"><img id="vectorAuditPatches" alt="Source and matched target image patches for selected vector"></div>
+          <div class="vector-audit-details" id="vectorAuditDetails">Select a vector to inspect its matching patches and measurements.</div>
+          <div class="vector-audit-note">Patch comparison shows the 9 × 9 downsampled matching windows used by the algorithm. It is a visual diagnostic, not independent proof that the same physical cloud feature was tracked.</div>
+        </section>
+      </article>
+      <div class="temporal-stats" id="temporalStats">
+        <div class="panel temporal-stat"><small>VALID OVERLAP PIXELS</small><b id="temporalValid">—</b></div>
+        <div class="panel temporal-stat"><small>VALID GRID COVERAGE</small><b id="temporalCoverage">—</b></div>
+        <div class="panel temporal-stat"><small>MEAN ABSOLUTE DN CHANGE</small><b id="temporalMeanAbs">—</b></div>
+        <div class="panel temporal-stat"><small>MEDIAN SIGNED DN CHANGE</small><b id="temporalMedian">—</b></div>
+        <div class="panel temporal-stat"><small>95TH PERCENTILE |ΔDN|</small><b id="temporalP95">—</b></div>
+      </div>
+      <div class="panel temporal-note"><b>Interpretation and limitations</b><p>Difference images are produced after independently sampling each observation onto a shared EPSG:4326 latitude/longitude grid using the COMS-1 GEOS navigation metadata. Nearest-neighbour sampling preserves integer reconstructed DN values. DN 0 and DN 238–255, space and out-of-image pixels are excluded. This is not calibrated radiance or brightness-temperature change. The final observation has incomplete coverage (IR1: 926 rows; WV: 618 rows; SWIR: 618 rows), so valid geographic overlap varies by channel. This is navigation-based co-registration, not feature-based registration; independent coastline/control-point validation and cloud-top parallax correction remain outstanding. Three observations over approximately 30 minutes are insufficient for a validated forecast or operational wind retrieval. Experimental apparent cloud-feature displacement vectors are displayed separately; they are not wind observations.</p></div>
+    </section>
+
+    <section id="precipWorkspace" class="intelligence-workspace" hidden>
+      <div class="map-heading"><div><div class="eyebrow">ATMOSPHERIC INTELLIGENCE / POINT ANALYSIS</div><h2>Precipitation intelligence</h2><p>Select a location to inspect cloud-top image signatures, local change and nearby apparent motion.</p></div><span class="archive-pill">HISTORICAL · EXPERIMENTAL</span></div>
+      <div class="panel intelligence-controls">
+        <div class="control"><label>OBSERVATION · IR1</label><select id="precipEpoch"></select></div>
+        <div class="control"><label>IMAGE X</label><input id="precipX" type="number" min="0" value="770"></div>
+        <div class="control"><label>IMAGE Y</label><input id="precipY" type="number" min="0" value="300"></div>
+        <div class="control"><label>LOCAL WINDOW · RADIUS PX</label><input id="precipRadius" type="number" min="8" max="100" value="36"></div>
+        <div class="control"><label>ANALYSE</label><button id="precipRun" type="button">Analyse selected point</button></div>
+      </div>
+      <div class="intelligence-kpis" id="precipKpis"><div class="panel intel-kpi"><small>IMAGE INDICATOR</small><b>—</b></div><div class="panel intel-kpi"><small>COLD-PIXEL PROXY</small><b>—</b></div><div class="panel intel-kpi"><small>MEDIAN LUT TEMPERATURE</small><b>—</b></div></div>
+      <div class="intelligence-grid">
+        <article class="panel intel-card"><div class="eyebrow">SELECT LOCATION ON IMAGE</div><h3>Click the satellite image to set X / Y</h3><img id="precipImage" class="precip-image" alt="Historical IR1 image for point selection"></article>
+        <article class="panel intel-card"><div class="eyebrow">SELECTED LOCATION</div><h3 id="precipLocation">Choose a point to analyse</h3><div class="intel-reading" id="precipAssessment">No analysis has been run.</div><div class="intel-metric"><span>Local movement</span><b id="precipMovement">—</b></div></article>
+      </div>
+      <div class="panel intel-card"><div class="eyebrow">LOCATION HISTORY</div><h3>Image-derived indicator over available observations</h3><div id="precipHistory" class="intel-history">Run point analysis to populate the history.</div></div>
+      <div class="intel-status" id="precipStatus">Ready · Select an IR1 pixel and run analysis.</div>
+    </section>
+
+    <section id="predictionWorkspace" class="intelligence-workspace" hidden>
+      <div class="map-heading"><div><div class="eyebrow">ATMOSPHERIC INTELLIGENCE / TEMPORAL INTERPRETATION</div><h2>Image-based prediction terminal</h2><p>Summarise changes visible in the three historical observations without presenting them as a validated forecast.</p></div><span class="archive-pill">EVIDENCE-BASED</span></div>
+      <div class="panel intelligence-controls"><div class="control"><label>CHANNEL</label><select id="predictionChannel"><option value="IR1">IR1 · 10.8 μm</option><option value="WV">WV · 6.7 μm</option><option value="SWIR">SWIR · 3.7 μm</option></select></div><div class="control"><label>TRACKING PERCENTILE</label><input id="predictionPercentile" type="number" min="5" max="95" value="65"></div><div class="control"><label>MINIMUM REGION AREA</label><input id="predictionMinArea" type="number" min="10" value="80"></div><div class="control"><label>RUN ANALYSIS</label><button id="predictionRun" type="button">Analyse image sequence</button></div></div>
+      <div class="intelligence-kpis" id="predictionKpis"><div class="panel intel-kpi"><small>OBSERVATIONS</small><b>3</b></div><div class="panel intel-kpi"><small>IMAGE TREND</small><b>—</b></div><div class="panel intel-kpi"><small>PERSISTENT CANDIDATES</small><b>—</b></div></div>
+      <div class="panel intel-card"><div class="eyebrow">SEQUENCE EVIDENCE</div><h3>Observed image changes</h3><div id="predictionTimeline" class="prediction-timeline">Run analysis to inspect image-derived changes.</div></div>
+      <div class="panel intel-card"><div class="eyebrow">ATMOSPHERIC ANOMALIES</div><h3>Largest registered image changes</h3><div id="predictionAnomalies" class="anomaly-grid">Run analysis to calculate change fields.</div></div><div hidden><span id="predictionHeadline"></span><div id="predictionFindings"></div><div id="predictionCaveats"></div></div>
+      
+    </section>
+
+    <section id="hotspotWorkspace" class="intelligence-workspace" hidden>
+      <div class="map-heading"><div><div class="eyebrow">ATMOSPHERIC INTELLIGENCE / GEOGRAPHIC INDICATORS</div><h2>Geographic risk hotspots</h2><p>Coarse locations with elevated cold-pixel proxy fractions in the latest IR1 observation.</p></div><span class="archive-pill">NOT A WARNING MAP</span></div>
+      <div class="panel intelligence-controls"><div class="control"><label>DISPLAY FILTER</label><select id="hotspotFilter"><option value="all">All detected indicators</option><option value="high">Elevated indicators only</option></select></div><div class="control"><label>MAP ACTION</label><button id="hotspotRun" type="button">Refresh hotspot analysis</button></div><div class="control"><label>OBSERVATION</label><div id="hotspotTimestamp" class="intel-inline-value">—</div></div>
+        <div class="control hotspot-toggle"><label class="overlay-title">MAP OVERLAYS</label><div class="overlay-options"><label class="toggle-line"><input id="populationToggle" type="checkbox"><span>Population exposure</span></label><label class="toggle-line"><input id="anomalyToggle" type="checkbox"><span>Temporal anomaly</span></label></div></div></div>
+      <div class="panel hotspot-map-panel"><div id="hotspotMap" aria-label="Geographic map of image-derived hotspots"></div></div>
+      <div class="panel intel-card"><div class="panel-head"><div><div class="eyebrow">HOTSPOT INVENTORY</div><h3>Image-derived candidate locations</h3></div><span id="hotspotCount" class="archive-pill">0 INDICATORS</span></div><div class="cloud-table-wrap"><table class="cloud-table"><thead><tr><th>Latitude</th><th>Longitude</th><th>Cold-pixel proxy</th><th>Indicator index</th><th>Classification</th><th>Observation UTC</th></tr></thead><tbody id="hotspotRows"><tr><td colspan="6">Run hotspot analysis.</td></tr></tbody></table></div></div>
+      <span id="populationStatus" hidden></span>
+    </section>
+
+    <section id="compassWorkspace" class="intelligence-workspace" hidden>
+      <div class="map-heading"><div><div class="eyebrow">ATMOSPHERIC INTELLIGENCE / APPARENT MOTION</div><h2>Cloud-motion compass</h2><p>Animated directional instrument driven by high-confidence apparent image-feature displacement vectors.</p></div><span class="archive-pill">ANIMATED · ARCHIVE DATA</span></div>
+      <div class="panel intelligence-controls"><div class="control"><label>CHANNEL</label><select id="compassChannel"><option value="IR1">IR1 · 10.8 μm</option><option value="WV">WV · 6.7 μm</option><option value="SWIR">SWIR · 3.7 μm</option></select></div><div class="control"><label>FROM OBSERVATION</label><select id="compassFrom"></select></div><div class="control"><label>TO OBSERVATION</label><select id="compassTo"></select></div><div class="control"><label>CALCULATE</label><button id="compassRun" type="button">Update compass</button></div></div>
+      <div class="compass-layout"><article class="panel compass-card"><div class="eyebrow">DOMINANT APPARENT DISPLACEMENT</div><div class="compass-dial" id="compassDial"><div class="compass-ring"></div><span class="compass-n">N</span><span class="compass-e">E</span><span class="compass-s">S</span><span class="compass-w">W</span><div class="compass-sweep"></div><div class="compass-needle" id="compassNeedle"><i></i></div><div class="compass-hub"></div></div><div class="compass-bearing" id="compassBearing">—°</div><div class="compass-direction" id="compassDirection">Awaiting vector analysis</div><div class="compass-active"><i></i> ANALYSIS ACTIVE · HISTORICAL PAIR</div></article><article class="panel intel-card compass-readings"><div class="eyebrow">VECTOR SUMMARY</div><h3>Motion diagnostics</h3><div class="intel-metric"><span>High-confidence vectors</span><b id="compassHigh">—</b></div><div class="intel-metric"><span>Median apparent speed</span><b id="compassSpeed">—</b></div><div class="intel-metric"><span>Median displacement</span><b id="compassDistance">—</b></div><div class="intel-metric"><span>Mean correlation quality</span><b id="compassNcc">—</b></div><div class="intel-metric"><span>Moderate-confidence vectors</span><b id="compassModerate">—</b></div><p class="intel-note" id="compassInterpretation">No vector pair selected.</p></article></div>
+      <div class="panel intel-card"><div class="eyebrow">VECTOR FIELD</div><h3>Accepted apparent displacement vectors</h3><img id="compassVectorImage" class="compass-vector-image" alt="Cloud-motion vector field" hidden><div id="compassVectorStatus" class="intel-status">Select a pair and calculate the vector field.</div></div>
+    </section>
+
+    <footer>This is the property of Velvox pvt. ltd.</footer>
+  </main>
+</div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script src="/assets/app.js?v=20261110-final-release-1"></script>
+</body></html>

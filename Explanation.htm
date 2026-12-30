@@ -1,0 +1,1420 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>COMS-1 (SCID 195 @ 128.2°E) LRIT Receiver & Image Analytics — Interactive Report</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            space: {
+              950: '#060913',
+              900: '#0B1120',
+              800: '#111827',
+              700: '#1E293B',
+              600: '#334155',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #060913;
+      color: #F1F5F9;
+      background-image: 
+        radial-gradient(circle at 15% 15%, rgba(14, 165, 233, 0.08) 0%, transparent 35%),
+        radial-gradient(circle at 85% 80%, rgba(99, 102, 241, 0.08) 0%, transparent 35%);
+    }
+    .math-box {
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.95) 0%, rgba(30, 41, 59, 0.75) 100%);
+      border-left: 4px solid #38BDF8;
+    }
+    .node-card {
+      transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .node-card:hover {
+      transform: translateY(-2px);
+    }
+    .node-active {
+      border-color: #38BDF8 !important;
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.35), 0 12px 30px -8px rgba(14, 165, 233, 0.35);
+      background: linear-gradient(180deg, rgba(14, 165, 233, 0.16) 0%, rgba(15, 23, 42, 0.95) 100%) !important;
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0B1120;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+  </style>
+</head>
+<body class="min-h-screen font-sans antialiased selection:bg-sky-500 selection:text-white">
+
+  <!-- Toast Notification for Copy Actions -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 rounded-xl border border-emerald-500/40 bg-slate-900/95 px-4 py-3 text-sm font-medium text-emerald-300 shadow-2xl backdrop-blur-md">
+    <svg class="h-5 w-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+    </svg>
+    <span id="toast-msg">Copied to clipboard!</span>
+  </div>
+
+  <!-- Top Navigation & Telemetry Header -->
+  <header class="sticky top-0 z-40 border-b border-slate-800/80 bg-space-950/90 backdrop-blur-md">
+    <div class="mx-auto max-w-7xl px-4 py-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
+        <div class="flex items-start gap-3.5">
+          <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-sky-500/30 bg-sky-500/10 text-sky-400 shadow-inner">
+            <svg class="h-7 w-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.141 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0"></path>
+            </svg>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="rounded-md border border-sky-500/30 bg-sky-500/10 px-2 py-0.5 font-mono text-xs font-semibold text-sky-300">SCID 195 @ 128.2°E</span>
+              <span class="rounded-md border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 font-mono text-xs font-semibold text-emerald-300">100.00% BIT-EXACT RECONSTRUCTION</span>
+              <span class="rounded-md border border-purple-500/30 bg-purple-500/10 px-2 py-0.5 font-mono text-xs font-semibold text-purple-300">D:\SDR ESA\Decoding</span>
+            </div>
+            <h1 class="mt-1 text-xl font-bold tracking-tight text-white sm:text-2xl">
+              COMS-1 (Chollian-1) LRIT Satellite Receiver &amp; Meteorological Image Reconstruction
+            </h1>
+          </div>
+        </div>
+
+        <!-- Main View Switcher Tabs -->
+        <div class="flex flex-wrap gap-1.5 rounded-xl border border-slate-800 bg-slate-900/90 p-1.5">
+          <button onclick="switchMainView('flowchart')" id="view-btn-flowchart" class="rounded-lg bg-sky-500 px-3.5 py-2 text-xs font-semibold text-slate-950 shadow transition sm:text-sm">
+            1. Interactive Pipeline Flowchart
+          </button>
+          <button onclick="switchMainView('analytics')" id="view-btn-analytics" class="rounded-lg px-3.5 py-2 text-xs font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition sm:text-sm">
+            2. Image &amp; Kelvin Data Explorer
+          </button>
+          <button onclick="switchMainView('ppt')" id="view-btn-ppt" class="rounded-lg px-3.5 py-2 text-xs font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition sm:text-sm">
+            3. 10-Slide PPT Outline
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 space-y-8">
+
+    <!-- Executive Summary KPI Cards -->
+    <section aria-label="Executive Telemetry Summary" class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <!-- KPI 1 -->
+      <div class="rounded-2xl border border-slate-800/90 bg-slate-900/70 p-4 shadow-lg backdrop-blur">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">1. Raw Baseband Input</span>
+          <span class="rounded-md bg-sky-500/10 px-2 py-0.5 font-mono text-xs text-sky-400">COMS-1.wav</span>
+        </div>
+        <div class="mt-2 font-mono text-2xl font-bold text-white">375,000 <span class="text-sm font-normal text-slate-400">S/s (cs16)</span></div>
+        <ul class="mt-2 space-y-1 text-xs text-slate-300 font-mono">
+          <li>• Samples: <span class="text-sky-300">787,612,160</span> (35.00 min)</li>
+          <li>• Clipping: <span class="text-emerald-400">0 samples</span> | DC: <span class="text-emerald-400">0.0000</span></li>
+          <li>• I/Q Corr: <span class="text-sky-300">0.000088</span> (Orthogonal)</li>
+        </ul>
+      </div>
+
+      <!-- KPI 2 -->
+      <div class="rounded-2xl border border-slate-800/90 bg-slate-900/70 p-4 shadow-lg backdrop-blur">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">2. GNU Radio BPSK Lock</span>
+          <span class="rounded-md bg-indigo-500/10 px-2 py-0.5 font-mono text-xs text-indigo-400">Decoder.grc</span>
+        </div>
+        <div class="mt-2 font-mono text-2xl font-bold text-white">128,000 <span class="text-sm font-normal text-slate-400">sym/s BPSK</span></div>
+        <ul class="mt-2 space-y-1 text-xs text-slate-300 font-mono">
+          <li>• RRC Filter: <span class="text-indigo-300">α = 0.5</span> (±96 kHz OBW)</li>
+          <li>• Carrier Offset: <span class="text-emerald-400">+0.00 Hz</span> (2fc = 0 Hz)</li>
+          <li>• Output: <span class="text-indigo-300">268,838,283</span> soft symbols</li>
+        </ul>
+      </div>
+
+      <!-- KPI 3 -->
+      <div class="rounded-2xl border border-slate-800/90 bg-slate-900/70 p-4 shadow-lg backdrop-blur">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">3. Viterbi &amp; CADU Sync</span>
+          <span class="rounded-md bg-emerald-500/10 px-2 py-0.5 font-mono text-xs text-emerald-400">+8 vs SatDump</span>
+        </div>
+        <div class="mt-2 font-mono text-2xl font-bold text-emerald-400">16,404 <span class="text-sm font-normal text-slate-400">CADUs (1024 B)</span></div>
+        <ul class="mt-2 space-y-1 text-xs text-slate-300 font-mono">
+          <li>• FEC: <span class="text-emerald-300">Rate 1/2, K=7</span> (171o, 133o)</li>
+          <li>• ASM: <span class="text-emerald-300">0x1ACFFC1D</span> + 255B PN XOR</li>
+          <li>• SatDump Ref: <span class="text-slate-400">16,396</span> (Beat by 1.024 s)</li>
+        </ul>
+      </div>
+
+      <!-- KPI 4 -->
+      <div class="rounded-2xl border border-slate-800/90 bg-slate-900/70 p-4 shadow-lg backdrop-blur">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">4. Reconstructed Imagery</span>
+          <span class="rounded-md bg-amber-500/10 px-2 py-0.5 font-mono text-xs text-amber-300">SSIM = 1.0000</span>
+        </div>
+        <div class="mt-2 font-mono text-2xl font-bold text-white">9 <span class="text-sm font-normal text-slate-400">Composites (32 LRIT)</span></div>
+        <ul class="mt-2 space-y-1 text-xs text-slate-300 font-mono">
+          <li>• Decryption: <span class="text-amber-300">DES-ECB Key 0xD7</span></li>
+          <li>• Calibration: <span class="text-amber-300">Header Type 3 Kelvin</span></li>
+          <li>• Channels: <span class="text-amber-300">IR1, WV, SWIR</span> (3 epochs)</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 1: INTERACTIVE CLICKABLE PIPELINE FLOWCHART & DEEP INSPECTOR   -->
+    <!-- =================================================================== -->
+    <div id="main-view-flowchart" class="space-y-6">
+      
+      <!-- Executive Inference Banner -->
+      <div class="rounded-2xl border border-sky-500/30 bg-gradient-to-r from-sky-950/50 via-slate-900/90 to-indigo-950/50 p-5 shadow-lg">
+        <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <h2 class="text-sm font-bold uppercase tracking-wider text-sky-400">
+            End-to-End Execution Pipeline in <code class="font-mono text-white">D:\SDR ESA\</code> — Click Any Stage Block Below to Inspect Full Math &amp; Code Logic
+          </h2>
+          <span class="text-xs text-slate-400">Use Left/Right arrow keys or click any node</span>
+        </div>
+        <p class="mt-1.5 text-xs sm:text-sm text-slate-300 leading-relaxed">
+          Every stage below follows the exact chronological order in which your scripts were executed—from blind spectral &amp; cyclostationary verification (<code class="font-mono text-sky-300">wavinspect.py</code>), chunked <code class="font-mono text-sky-300">cf32</code> conversion (<code class="font-mono text-sky-300">wav-cf32.py</code>), and GNU Radio BPSK demodulation (<code class="font-mono text-sky-300">Decoder.grc</code>) to vectorized Viterbi/ASM/PN recovery (<code class="font-mono text-sky-300">FEC_CADU_Recovery.py</code>), built-in Anaconda <code class="font-mono text-sky-300">cryptography</code> DES-ECB image reconstruction (<code class="font-mono text-sky-300">CADU_IMG.py</code>), and physical Kelvin + optical-flow analysis (<code class="font-mono text-sky-300">Color_Analyse.py</code>).
+        </p>
+      </div>
+
+      <!-- Interactive Flowchart Grid (7 Chronological Nodes) -->
+      <div class="relative">
+        <div id="flowchart-nodes-container" class="grid grid-cols-1 gap-3.5 md:grid-cols-2 lg:grid-cols-7">
+          <!-- Populated dynamically by JS -->
+        </div>
+      </div>
+
+      <!-- Interactive Node Inspector Panel -->
+      <div id="inspector-panel" class="rounded-2xl border border-slate-700/90 bg-slate-900/90 shadow-2xl overflow-hidden">
+        <!-- Inspector Header -->
+        <div class="border-b border-slate-800 bg-slate-950/80 px-6 py-5">
+          <div class="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
+            <div>
+              <div class="flex flex-wrap items-center gap-2.5">
+                <span id="insp-stage-badge" class="rounded-md bg-sky-500/20 border border-sky-500/40 px-2.5 py-0.5 font-mono text-xs font-bold text-sky-300">STAGE 1</span>
+                <span id="insp-file-badge" class="rounded-md bg-slate-800 border border-slate-700 px-2.5 py-0.5 font-mono text-xs text-amber-300">wavinspect.py</span>
+                <span id="insp-output-badge" class="rounded-md bg-emerald-500/10 border border-emerald-500/30 px-2.5 py-0.5 font-mono text-xs text-emerald-300">master_analysis_v2_2.jpg</span>
+              </div>
+              <h3 id="insp-title" class="mt-2 text-xl font-bold text-white sm:text-2xl">
+                Stage Title
+              </h3>
+              <p id="insp-subtitle" class="mt-1 text-sm text-slate-400">
+                Subtitle description
+              </p>
+            </div>
+
+            <!-- Prev / Next Node Navigation Buttons -->
+            <div class="flex items-center gap-2 self-start lg:self-center">
+              <button onclick="stepNode(-1)" class="flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800/90 px-3 py-2 text-xs font-semibold text-slate-200 hover:border-sky-500/50 hover:bg-slate-700 transition">
+                <span>← Prev Stage</span>
+              </button>
+              <button onclick="stepNode(1)" class="flex items-center gap-1.5 rounded-lg border border-sky-500/40 bg-sky-500/15 px-3 py-2 text-xs font-semibold text-sky-300 hover:bg-sky-500/25 transition">
+                <span>Next Stage →</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Sub-Tabs inside Inspector -->
+          <div class="mt-5 flex flex-wrap gap-2 border-t border-slate-800/80 pt-4">
+            <button onclick="switchInspectorTab('what')" id="insp-tab-what" class="rounded-lg bg-sky-500 px-4 py-2 text-xs font-bold text-slate-950 shadow transition sm:text-sm">
+              (a) What the Script / Block Does
+            </button>
+            <button onclick="switchInspectorTab('math')" id="insp-tab-math" class="rounded-lg bg-slate-800/90 px-4 py-2 text-xs font-semibold text-slate-300 hover:bg-slate-700 hover:text-white transition sm:text-sm">
+              (b) Step-by-Step Mathematical &amp; Physical Equations
+            </button>
+            <button onclick="switchInspectorTab('data')" id="insp-tab-data" class="rounded-lg bg-slate-800/90 px-4 py-2 text-xs font-semibold text-slate-300 hover:bg-slate-700 hover:text-white transition sm:text-sm">
+              (c) Measured Verification Data &amp; Outputs
+            </button>
+          </div>
+        </div>
+
+        <!-- Inspector Body Content -->
+        <div class="p-6 sm:p-8">
+          <div id="insp-content-what" class="space-y-5"></div>
+          <div id="insp-content-math" class="hidden space-y-5"></div>
+          <div id="insp-content-data" class="hidden space-y-5"></div>
+        </div>
+      </div>
+
+      <!-- Visual Reference Architecture Strip: CADU Byte Map & GNU Radio Sub-Chain -->
+      <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <!-- 1024-Byte CADU Frame Structure Visualizer -->
+        <div class="rounded-2xl border border-slate-800 bg-slate-900/80 p-5 shadow-lg">
+          <h3 class="text-sm font-bold uppercase tracking-wider text-sky-400">
+            CCSDS 1024-Byte (8,192-Bit) CADU Exact Byte Map (<code class="text-white">recovered_cadu.bin</code>)
+          </h3>
+          <p class="mt-1 text-xs text-slate-400">
+            Why <code class="text-amber-300">CADU_IMG.py</code> slices strictly <code class="text-emerald-300">frame[12:896]</code> (884 B) and strips <code class="text-rose-300">frame[896:1024]</code> (128 B RS parity):
+          </p>
+          <div class="mt-4 grid grid-cols-12 gap-1 text-center font-mono text-xs">
+            <div class="col-span-2 rounded-lg border border-amber-500/40 bg-amber-500/15 p-2.5 text-amber-200">
+              <div class="font-bold">Bytes 0..3</div>
+              <div class="text-[10px] text-amber-300/90">4B ASM</div>
+              <div class="mt-1 text-[10px] font-semibold">1ACFFC1D</div>
+            </div>
+            <div class="col-span-2 rounded-lg border border-sky-500/40 bg-sky-500/15 p-2.5 text-sky-200">
+              <div class="font-bold">Bytes 4..9</div>
+              <div class="text-[10px] text-sky-300/90">6B AOS Hdr</div>
+              <div class="mt-1 text-[10px]">SCID 195</div>
+            </div>
+            <div class="col-span-2 rounded-lg border border-indigo-500/40 bg-indigo-500/15 p-2.5 text-indigo-200">
+              <div class="font-bold">Bytes 10..11</div>
+              <div class="text-[10px] text-indigo-300/90">2B M_PDU</div>
+              <div class="mt-1 text-[10px]">11b FHP</div>
+            </div>
+            <div class="col-span-4 rounded-lg border border-emerald-500/40 bg-emerald-500/15 p-2.5 text-emerald-200">
+              <div class="font-bold">Bytes 12..895 (884 B)</div>
+              <div class="text-[10px] text-emerald-300/90">M_PDU Packet Zone</div>
+              <div class="mt-1 text-[10px]">CCSDS Space Packets</div>
+            </div>
+            <div class="col-span-2 rounded-lg border border-rose-500/40 bg-rose-500/15 p-2.5 text-rose-200">
+              <div class="font-bold">896..1023</div>
+              <div class="text-[10px] text-rose-300/90">128B RS</div>
+              <div class="mt-1 text-[10px]">Parity Tail</div>
+            </div>
+          </div>
+          <div class="mt-3 rounded-xl border border-slate-800 bg-slate-950/70 p-3 font-mono text-xs text-slate-300">
+            <span class="text-sky-400 font-semibold">Packet Spanning Math:</span> Full CCSDS Space Packet = <span class="text-white">6B header + 8,192B data = 8,198 bytes</span> (last 2B = CRC-16). Across 9 frames: <span class="text-emerald-300">9 × 884 + 242 = 8,198 bytes</span> (10th frame FHP = <span class="text-amber-300">0x0F2 = 242</span>).
+          </div>
+        </div>
+
+        <!-- Reception Burst vs VCID 63 Autocorrelation Timeline -->
+        <div class="rounded-2xl border border-slate-800 bg-slate-900/80 p-5 shadow-lg">
+          <h3 class="text-sm font-bold uppercase tracking-wider text-sky-400">
+            35-Minute Recording Timeline: <code class="text-white">corr_lag1494_510sym</code> vs. Image Bursts
+          </h3>
+          <p class="mt-1 text-xs text-slate-400">
+            Why raw IQ autocorrelation at Lag 1494 (510 symbols) drops from <span class="text-rose-300">~0.78 (VCID 63 Idle)</span> to <span class="text-emerald-300">~0.002 (Encrypted Image Data)</span>:
+          </p>
+          <div class="mt-3 space-y-2 text-xs font-mono">
+            <div class="flex items-center justify-between rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5">
+              <span class="font-bold text-emerald-300">Burst 1 (238.0s – 340.0s)</span>
+              <span class="text-slate-200">IMG_ENH_32 (09:24:10 UTC) — All 4 segs IR1, WV, SWIR</span>
+            </div>
+            <div class="flex items-center justify-between rounded-lg border border-sky-500/30 bg-sky-500/10 px-3 py-1.5">
+              <span class="font-bold text-sky-300">Burst 2 (598.0s – 672.0s)</span>
+              <span class="text-slate-200">ADD_CT_04 (09:30:10 UTC) — VCID 11 Additional Data</span>
+            </div>
+            <div class="flex items-center justify-between rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5">
+              <span class="font-bold text-emerald-300">Burst 3 (1148.0s – 1250.0s)</span>
+              <span class="text-slate-200">IMG_ENH_33 (09:39:20 UTC) — All 4 segs IR1, WV, SWIR</span>
+            </div>
+            <div class="flex items-center justify-between rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-1.5">
+              <span class="font-bold text-amber-300">Burst 4 (2038.0s – 2100.3s)</span>
+              <span class="text-slate-200">IMG_ENH_34 (09:54:10 UTC) — 3 segs IR1, 2 segs SWIR/WV</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 2: IMAGE & KELVIN CALIBRATION DATA EXPLORER                    -->
+    <!-- =================================================================== -->
+    <div id="main-view-analytics" class="hidden space-y-6">
+      <div class="rounded-2xl border border-slate-800 bg-slate-900/90 p-6 shadow-xl">
+        <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+          <div>
+            <h2 class="text-xl font-bold text-white">Complete 9-Image Quantitative &amp; Physical Kelvin Calibration Table</h2>
+            <p class="mt-1 text-xs sm:text-sm text-slate-400">
+              Extracted from <code class="font-mono text-sky-300">Decoding/ANALYSIS_PLOTS/complete_image_analysis_report.csv</code> &amp; <code class="font-mono text-sky-300">detailed_analysis_explanation.txt</code>
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="filterChannel('ALL')" id="ch-btn-ALL" class="rounded-lg bg-sky-500 px-3 py-1.5 text-xs font-bold text-slate-950">All 9 Images</button>
+            <button onclick="filterChannel('IR1')" id="ch-btn-IR1" class="rounded-lg bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-300 hover:bg-slate-700">IR1 (10.8 µm)</button>
+            <button onclick="filterChannel('SWIR')" id="ch-btn-SWIR" class="rounded-lg bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-300 hover:bg-slate-700">SWIR (3.7 µm)</button>
+            <button onclick="filterChannel('WV')" id="ch-btn-WV" class="rounded-lg bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-300 hover:bg-slate-700">WV (6.7 µm)</button>
+          </div>
+        </div>
+
+        <div class="mt-5 overflow-x-auto">
+          <table class="w-full text-left font-mono text-xs border-collapse">
+            <thead>
+              <tr class="border-b border-slate-700 bg-slate-950/90 text-slate-300 uppercase">
+                <th class="py-3 px-3">Product</th>
+                <th class="py-3 px-3">Channel</th>
+                <th class="py-3 px-3">UTC</th>
+                <th class="py-3 px-3">Size (WxH)</th>
+                <th class="py-3 px-3">Mean / Med / Std</th>
+                <th class="py-3 px-3 text-sky-300">Entropy (bits)</th>
+                <th class="py-3 px-3 text-amber-300">Sobel Edge</th>
+                <th class="py-3 px-3 text-emerald-300">Disk Mean Tb (K / °C)</th>
+                <th class="py-3 px-3">Min / Max Tb (K)</th>
+                <th class="py-3 px-3 text-purple-300">Top-618 Mean Tb</th>
+                <th class="py-3 px-3 text-rose-300">Cold &lt;235K / &lt;215K</th>
+              </tr>
+            </thead>
+            <tbody id="metrics-table-body" class="divide-y divide-slate-800/80 text-slate-200">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Temporal Optical Flow & Channel Summary Cards -->
+      <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <!-- IR1 Card -->
+        <div class="rounded-2xl border border-rose-500/30 bg-slate-900/80 p-5">
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-sm font-bold text-rose-400">IR1 (10.8 µm Thermal Window)</span>
+            <span class="rounded bg-rose-500/15 px-2 py-0.5 font-mono text-xs text-rose-300">VCID 3 / APID 96</span>
+          </div>
+          <p class="mt-2 text-xs text-slate-300 leading-relaxed">
+            Penetrates clear atmosphere to sense warm land/ocean surfaces (~290–305 K), mid-level cloud decks, and freezing convective storm tops (&lt;235 K).
+          </p>
+          <ul class="mt-3 space-y-1.5 font-mono text-xs text-slate-200">
+            <li>• <span class="text-slate-400">LUT Range:</span> 347.50 K (+74.35°C) → 136.41 K (-136.74°C)</li>
+            <li>• <span class="text-slate-400">Mean Entropy:</span> <span class="text-sky-300 font-bold">6.4604 bits</span> (Highest detail)</li>
+            <li>• <span class="text-slate-400">Mean Sobel Edge:</span> <span class="text-amber-300 font-bold">0.0192</span> (7.4× sharper than WV)</li>
+            <li>• <span class="text-slate-400">Flow (09:24→09:39):</span> Mean <span class="text-emerald-300">1.22 px</span> (95th: 3.85 px)</li>
+            <li>• <span class="text-slate-400">Flow (09:39→09:54):</span> Mean <span class="text-emerald-300">1.26 px</span> (95th: 4.31 px)</li>
+          </ul>
+        </div>
+
+        <!-- SWIR Card -->
+        <div class="rounded-2xl border border-amber-500/30 bg-slate-900/80 p-5">
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-sm font-bold text-amber-400">SWIR (3.7 µm Shortwave IR)</span>
+            <span class="rounded bg-amber-500/15 px-2 py-0.5 font-mono text-xs text-amber-300">VCID 1 / APID 32</span>
+          </div>
+          <p class="mt-2 text-xs text-slate-300 leading-relaxed">
+            Combines thermal emission with daytime solar reflection off water/ice cloud particles, shifting daytime cloud counts into brighter bins (median 209–217).
+          </p>
+          <ul class="mt-3 space-y-1.5 font-mono text-xs text-slate-200">
+            <li>• <span class="text-slate-400">LUT Range:</span> 354.18 K (+81.03°C) → 225.44 K (-47.71°C)</li>
+            <li>• <span class="text-slate-400">Mean Entropy:</span> <span class="text-sky-300 font-bold">5.4937 bits</span> (Moderate)</li>
+            <li>• <span class="text-slate-400">Mean Sobel Edge:</span> <span class="text-amber-300 font-bold">0.0097</span> (Low-cloud boundaries)</li>
+            <li>• <span class="text-slate-400">Flow (09:24→09:39):</span> Mean <span class="text-emerald-300">0.59 px</span> (95th: 2.10 px)</li>
+            <li>• <span class="text-slate-400">Flow (09:39→09:54):</span> Mean <span class="text-emerald-300">0.62 px</span> (95th: 2.49 px)</li>
+          </ul>
+        </div>
+
+        <!-- WV Card -->
+        <div class="rounded-2xl border border-sky-500/30 bg-slate-900/80 p-5">
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-sm font-bold text-sky-400">WV (6.7 µm Water Vapour)</span>
+            <span class="rounded bg-sky-500/15 px-2 py-0.5 font-mono text-xs text-sky-300">VCID 2 / APID 64</span>
+          </div>
+          <p class="mt-2 text-xs text-slate-300 leading-relaxed">
+            Strong 6.7 µm atmospheric moisture absorption blocks all surface radiation, sensing only smooth mid/upper-tropospheric humidity layers (~300–500 hPa).
+          </p>
+          <ul class="mt-3 space-y-1.5 font-mono text-xs text-slate-200">
+            <li>• <span class="text-slate-400">LUT Range:</span> 340.96 K (+67.81°C) → 168.91 K (-104.24°C)</li>
+            <li>• <span class="text-slate-400">Mean Entropy:</span> <span class="text-sky-300 font-bold">4.2985 bits</span> (Smooth field, med=221)</li>
+            <li>• <span class="text-slate-400">Mean Sobel Edge:</span> <span class="text-amber-300 font-bold">0.0026</span> (Diffuse gradients)</li>
+            <li>• <span class="text-slate-400">Flow (09:24→09:39):</span> Mean <span class="text-emerald-300">0.05 px</span> (95th: 0.30 px)</li>
+            <li>• <span class="text-slate-400">Flow (09:39→09:54):</span> Mean <span class="text-emerald-300">0.02 px</span> (95th: 0.09 px)</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 3: 10-SLIDE POWERPOINT PRESENTATION OUTLINE & COPY TOOL        -->
+    <!-- =================================================================== -->
+    <div id="main-view-ppt" class="hidden space-y-6">
+      <div class="rounded-2xl border border-slate-800 bg-slate-900/90 p-6 shadow-xl">
+        <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+          <div>
+            <h2 class="text-xl font-bold text-white">10-Slide PowerPoint Presentation Blueprint (Member A + Member B)</h2>
+            <p class="mt-1 text-xs sm:text-sm text-slate-400">
+              Click <span class="text-sky-300 font-semibold">"Copy Slide Text"</span> on any card to copy the title, bullet points, equations, and speaker notes directly into PowerPoint.
+            </p>
+          </div>
+          <button onclick="copyAllSlides()" class="rounded-xl bg-sky-500 px-4 py-2.5 text-xs font-bold text-slate-950 shadow hover:bg-sky-400 transition">
+            Copy Complete 10-Slide Deck Outline
+          </button>
+        </div>
+
+        <div id="ppt-slides-container" class="mt-6 grid grid-cols-1 gap-5 lg:grid-cols-2">
+          <!-- Populated dynamically by JS -->
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <footer class="mt-12 border-t border-slate-800/80 bg-space-950 py-6 text-center text-xs text-slate-500">
+    COMS-1 (Chollian-1, SCID 195 @ 128.2°E) LRIT SDR Receiver &amp; Meteorological Image Reconstruction — Complete Technical Report
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT DATA & INTERACTIVITY ENGINE                                -->
+  <!-- ===================================================================== -->
+  <script>
+    // 1. Chronological 7-Stage Pipeline Data
+    const PIPELINE_NODES = [
+      {
+        id: 1,
+        stage: "STAGE 1",
+        script: "wavinspect.py",
+        input: "COMS-1.wav (3.15 GB)",
+        output: "master_analysis_v2_2.jpg & pn_autocorr_persistence.csv",
+        shortTitle: "Blind Signal & BPSK Proof",
+        fullTitle: "Stage 1: Blind Signal Verification, BPSK Proof & Link-Layer Periodicity (wavinspect.py)",
+        subtitle: "Proving decodability, 128 ksym/s clock, +0.00 Hz carrier offset, BPSK modulation, and CCSDS PN idle bursts directly from raw IQ samples.",
+        whatHtml: `
+          <div class="space-y-4 text-sm text-slate-200 leading-relaxed">
+            <p>
+              Before constructing any demodulator in GNU Radio, <code class="font-mono text-sky-300">wavinspect.py</code> inspects the raw stereo WAV recording (<code class="font-mono text-amber-300">D:\\SDR ESA\\COMS-1.wav</code>) to mathematically prove that a coherent satellite signal is present and extract its exact physical-layer parameters without prior assumptions.
+            </p>
+            <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+              <div class="rounded-xl border border-slate-800 bg-slate-950/70 p-4">
+                <h4 class="font-bold text-sky-400">1. Memory-Mapped I/Q Slicing &amp; Welch PSD</h4>
+                <p class="mt-1.5 text-xs text-slate-300">
+                  Uses <code class="font-mono text-sky-300">scipy.io.wavfile.read(..., mmap=True)</code> so the 3.15 GB file is never loaded all at once into RAM. Converts 2-second slices into normalized complex <code class="font-mono">I + jQ</code> samples and computes a two-sided 65,536-point Welch Power Spectral Density (Panel 1), proving the signal occupies the exact ±64 kHz Nyquist passband and rolls off smoothly to the noise floor at ±96 kHz (matching an RRC filter with roll-off <code class="font-mono">α = 0.5</code>).
+                </p>
+              </div>
+              <div class="rounded-xl border border-slate-800 bg-slate-950/70 p-4">
+                <h4 class="font-bold text-sky-400">2. Cyclostationary Clock &amp; Squared Carrier Proof</h4>
+                <p class="mt-1.5 text-xs text-slate-300">
+                  Computes the PSD of magnitude-squared envelope fluctuations <code class="font-mono">|IQ|²</code> (Panel 2) to reveal a sharp clock spike at <span class="text-emerald-300 font-semibold">128,002.2 Hz</span>, proving the 128,000 symbols/s symbol rate. Then squares the complex samples themselves <code class="font-mono">(I + jQ)²</code> (Panel 3) to strip binary ±1 phase transitions, collapsing the wideband spectrum into a pure CW spike at <span class="text-emerald-300 font-semibold">2fc = +0.00 Hz (fc = +0.00 Hz)</span>—simultaneously proving <strong>BPSK modulation</strong> and zero carrier frequency offset.
+                </p>
+              </div>
+              <div class="rounded-xl border border-slate-800 bg-slate-950/70 p-4">
+                <h4 class="font-bold text-sky-400">3. Diagnostic Software BPSK Loop (Panels 4–6)</h4>
+                <p class="mt-1.5 text-xs text-slate-300">
+                  Runs a self-contained Root-Raised Cosine filter, 2nd-order Costas loop, and Mueller-and-Müller symbol timing loop on a 2-second active window. This transforms the circular raw IQ scatter cloud (Panel 4) into two tight Gaussian BPSK symbol clusters at <code class="font-mono">±1.6</code> on the In-Phase axis (Panels 5 &amp; 6).
+                </p>
+              </div>
+              <div class="rounded-xl border border-slate-800 bg-slate-950/70 p-4">
+                <h4 class="font-bold text-sky-400">4. Extended IQ Autocorrelation Across 35 Minutes (Panels 7–8)</h4>
+                <p class="mt-1.5 text-xs text-slate-300">
+                  Evaluates FFT autocorrelation up to lag 1,600 samples across 1,050 two-second steps (0 to 2,098 s). During <strong>VCID 63 idle frames</strong> (all-zero payload scrambled by the 255-byte CCSDS PN generator), the waveform repeats every 510 BPSK symbols (<span class="text-amber-300 font-mono">Lag 1494 samples, R = 0.7824</span>). Whenever encrypted image data is broadcast on VCIDs 1, 2, 3, or 11, the correlation drops to <span class="text-emerald-300 font-mono">~0.002</span>, mapping all 4 data bursts inside the WAV recording before decoding a single bit!
+                </p>
+              </div>
+            </div>
+          </div>
+        `,
+        mathHtml: `
+          <div class="space-y-4">
+            <div class="math-box rounded-xl p-4">
+              <div class="text-xs font-bold uppercase tracking-wider text-sky-400">1. Root-Raised Cosine (RRC) Occupied Bandwidth Equation</div>
+              <div class="mt-2 font-mono text-sm text-white">
+                B_nyquist = ±(R_s / 2) = ±(128,000 / 2) = ±64.0 kHz (128 kHz two-sided)<br/>
+                B_occupied = R_s × (1 + α) = 128,000 × (1 + 0.5) = 192.0 kHz (±96.0 kHz null-to-null)
+              </div>
+              <p class="mt-1.5 text-xs text-slate-300">
+                Matches Panel 1 of <code class="font-mono">master_analysis_v2_2.jpg</code> and <code class="font-mono">signal_psd.png</code> where the passband meets the -78 dB/Hz noise floor at exactly ±96 kHz.
+              </p>
+            </div>
+
+            <div class="math-box rounded-xl p-4">
+              <div class="text-xs font-bold uppercase tracking-wider text-sky-400">2. Cyclostationary Symbol-Rate Proof via Envelope Squaring |x[n]|²</div>
+              <div class="mt-2 font-mono text-sm text-white">
+                p[n] = |x[n]|² - E{|x[n]|²} = (I²[n] + Q²[n]) - μ<br/>
+                PSD_p(f) = Welch(p[n])  ⇒  Peak at f_clock = 128,002.2 Hz ≈ 128,000 sym/s
+              </div>
+              <p class="mt-1.5 text-xs text-slate-300">
+                Because BPSK flips phase by 180° at symbol boundaries, the RRC-filtered envelope dips toward zero at symbol transitions. Squaring the magnitude converts those transitions into a periodic harmonic at the exact symbol rate R_s = 128 kHz.
+              </p>
+            </div>
+
+            <div class="math-box rounded-xl p-4">
+              <div class="text-xs font-bold uppercase tracking-wider text-sky-400">3. BPSK Modulation &amp; Zero-IF Carrier Proof via Complex Squaring (I + jQ)²</div>
+              <div class="mt-2 font-mono text-sm text-white">
+                x(t) = A · d(t) · exp(j(2π f_c t + θ)),   where d(t) ∈ {-1, +1} for BPSK<br/>
+                x²(t) = (I(t) + jQ(t))² = A² · d²(t) · exp(j(4π f_c t + 2θ)) = A² · exp(j(2π (2f_c) t + 2θ))
+              </div>
+              <p class="mt-1.5 text-xs text-slate-300">
+                Because (±1)² = +1, squaring the complex signal strips BPSK modulation completely and concentrates all power into a discrete continuous-wave tone at twice the carrier offset (<code class="font-mono">2f_c = +0.00 Hz ⇒ f_c = +0.00 Hz</code>). QPSK ({±1, ±j}) would still alternate between ±1 after squaring and would NOT collapse into a single CW spike under x²(t).
+              </p>
+            </div>
+
+            <div class="math-box rounded-xl p-4">
+              <div class="text-xs font-bold uppercase tracking-wider text-sky-400">4. Extended FFT Autocorrelation &amp; 510-Symbol CCSDS PN Lag Derivation</div>
+              <div class="mt-2 font-mono text-sm text-white">
+                R(τ) = | IFFT( FFT(x) · conj(FFT(x)) )[τ] | / R(0)<br/>
+                SPS_native = f_s / R_s = 375,000 / 128,000 = 2.9296875 samples/symbol<br/>
+                Lag_510sym = 510 symbols × 2.9296875 samples/sym = 1494.14 samples ≈ Lag 1494 (R = 0.7824)<br/>
+                Secondary LFSR Tap Symmetries: Lag 331 (113 sym, R = 0.4035) &amp; Lag 1163 (397 sym, R = 0.3976)
+              </div>
+            </div>
+          </div>
+        `,
+        dataHtml: `
+          <div class="space-y-4 font-mono text-xs">
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+              <div class="rounded-xl border border-slate-800 bg-slate-950 p-4">
+                <div class="text-slate-400">Lag 331 (113 symbols)</div>
+                <div class="mt-1 text-xl font-bold text-sky-400">R = 0.4035</div>
+                <div class="mt-1 text-slate-400">1,050-window median: 0.3981</div>
+              </div>
+              <div class="rounded-xl border border-slate-800 bg-slate-950 p-4">
+                <div class="text-slate-400">Lag 1163 (397 symbols)</div>
+                <div class="mt-1 text-xl font-bold text-amber-400">R = 0.3976</div>
+                <div class="mt-1 text-slate-400">1,050-window median: 0.3917</div>
+              </div>
+              <div class="rounded-xl border border-slate-800 bg-slate-950 p-4">
+                <div class="text-slate-400">Lag 1494 (510 symbols)</div>
+                <div class="mt-1 text-xl font-bold text-emerald-400">R = 0.7824</div>
+                <div class="mt-1 text-slate-400">1,050-window median: 0.7694</div>
+              </div>
+            </div>
+            <div class="rounded-xl border border-slate-800 bg-slate-950 p-4 text-slate-300">
+              <div class="font-bold text-white mb-2">Generated Diagnostic Files in D:\\SDR ESA\\COMS-1_analysis_v2\\:</div>
+              <div>• <span class="text-sky-300">images/master_analysis_v2.png</span> (12-panel signal &amp; protocol diagnostic dashboard)</div>
+              <div>• <span class="text-sky-300">CSV/pn_autocorr_persistence.csv</span> (1,050 rows tracking 2.0-second windows from 0.0 s to 2,098.0 s)</div>
+            </div>
+          </div>
+        `
+      },
+      {
+        id: 2,
+        stage: "STAGE 2",
+        script: "SatDump v1.2.2 (GK-2A LRIT)",
+        input: "COMS-1.wav (cs16 @ 375 ksps)",
+        output: "SatDumpAnalysis/gk2a_lrit.cadu (16,396 frames)",
+        shortTitle: "GK-2A / COMS-1 Compatibility",
+        fullTitle: "Stage 2: Why SatDump's GK-2A LRIT Pipeline Decodes COMS-1 & Baseline Reference",
+        subtitle: "Understanding the orbital/protocol heritage between COMS-1 (Chollian-1) and GK-2A (Chollian-2A) at 128.2°E.",
+        whatHtml: `
+          <div class="space-y-4 text-sm text-slate-200 leading-relaxed">
+            <p>
+              A two-cluster constellation only proves that a signal is BPSK; actual frame synchronization and file extraction prove end-to-end protocol decodability. Before writing custom decoders, we processed <code class="font-mono text-sky-300">COMS-1.wav</code> in <strong>SatDump v1.2.2</strong> using the <strong>GK-2A LRIT</strong> pipeline (<code class="font-mono text-amber-300">D:\\SDR ESA\\SatDumpAnalysis</code>) as our reference benchmark.
+            </p>
+            <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+              <div class="rounded-xl border border-slate-800 bg-slate-950/70 p-4">
+                <h4 class="font-bold text-sky-400">Why GK-2A LRIT Decodes COMS-1 (SCID 195)</h4>
+                <p class="mt-1.5 text-xs text-slate-300">
+                  <strong>COMS-1 (Chollian-1, SCID 195)</strong> operated at <strong>128.2°E</strong> as South Korea's first geostationary meteorological satellite until its successor <strong>GK-2A (Geo-KOMPSAT-2A / Chollian-2A)</strong> took over the exact same 128.2°E slot. To allow existing KMA user stations across Asia-Pacific to receive GK-2A without replacing RF demodulators or CCSDS link hardware, KMA kept the LRIT physical, link, and encryption layers backward-compatible:
+                </p>
+                <ul class="mt-2 space-y-1 text-xs text-slate-300 font-mono">
+                  <li>• 128,000 sym/s BPSK, RRC α = 0.5</li>
+                  <li>• Rate-1/2, K=7 Viterbi + 0x1ACFFC1D ASM</li>
+                  <li>• 255-byte CCSDS PN Derandomiser + RS(255,223) I=4</li>
+                  <li>• 1024B CADU → 884B M_PDU → CCSDS Packet → DES Key 0xD7</li>
+                </ul>
+              </div>
+              <div class="rounded-xl border border-slate-800 bg-slate-950/70 p-4">
+                <h4 class="font-bold text-sky-400">Exact SatDump Baseband Settings Verified</h4>
+                <p class="mt-1.5 text-xs text-slate-300">
+                  The settings that locked in SatDump directly validated the physical parameters for our custom Python &amp; GNU Radio pipeline:
+                </p>
+                <ul class="mt-2 space-y-1 text-xs text-slate-300 font-mono">
+                  <li>• <span class="text-sky-300">Input Level:</span> baseband</li>
+                  <li>• <span class="text-sky-300">Baseband Format:</span> cs16 (16-bit signed PCM stereo)</li>
+                  <li>• <span class="text-sky-300">Samplerate:</span> 375 ksps (375,000 Hz)</li>
+                  <li>• <span class="text-sky-300">DC Blocking:</span> Unchecked (0.0000 DC bias)</li>
+                  <li>• <span class="text-sky-300">IQ Swap:</span> Unchecked (Ch0 = I, Ch1 = Q)</li>
+                  <li>• <span class="text-sky-300">Frequency Shift:</span> 0 Hz (+0.00 Hz offset)</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        `,
+        mathHtml: `
+          <div class="space-y-4">
+            <div class="math-box rounded-xl p-4">
+              <div class="text-xs font-bold uppercase tracking-wider text-sky-400">CADU Frame Duration &amp; Theoretical Frame Count in a 2,100.30 s Recording</div>
+              <div class="mt-2 font-mono text-sm text-white">
+                R_s = 128,000 symbols/s  --(Rate 1/2 Viterbi)-->  R_b = 64,000 info bits/s<br/>
+                L_CADU = 1,024 bytes × 8 bits/byte = 8,192 info bits/frame<br/>
+                T_frame = 8,192 bits / 64,000 bits/s = 0.128 seconds/frame (7.8125 frames/s)<br/>
+                N_max_frames = floor(2,100.2991 s / 0.128 s) = 16,408 maximum possible frames
+              </div>
+              <p class="mt-1.5 text-xs text-slate-300">
+                SatDump's demodulator recovered <strong>16,396 frames</strong> (2,098.69 s), whereas our custom GNU Radio + Python receiver recovered <strong>16,404 frames</strong> (2,099.71 s)—capturing 8 additional valid frames during the initial Costas/timing lock transient!
+              </p>
+            </div>
+          </div>
+        `,
+        dataHtml: `
+          <div class="rounded-xl border border-slate-800 bg-slate-950 p-4 font-mono text-xs text-slate-300">
+            <div class="font-bold text-white mb-2">Reference vs. Custom Receiver Frame Recovery Comparison:</div>
+            <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              <div class="rounded-lg border border-slate-800 bg-slate-900 p-3">
+                <div class="text-slate-400">SatDump Reference (gk2a_lrit.cadu)</div>
+                <div class="mt-1 text-lg font-bold text-white">16,396 CADUs (16,789,504 B)</div>
+                <div class="mt-1 text-slate-400">VCID 1: 671 | VCID 2: 287 | VCID 3: 1077 | VCID 11: 573 | VCID 63: 13788</div>
+              </div>
+              <div class="rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-3">
+                <div class="text-emerald-300">Our Custom Pipeline (recovered_cadu.bin)</div>
+                <div class="mt-1 text-lg font-bold text-emerald-400">16,404 CADUs (16,797,696 B)</div>
+                <div class="mt-1 text-emerald-200">VCID 1: 671 | VCID 2: 288 (+1) | VCID 3: 1077 | VCID 11: 573 | VCID 63: 13795 (+7)</div>
+              </div>
+            </div>
+          </div>
+        `
+      },
+      {
+        id: 3,
+        stage: "STAGE 3",
+        script: "wav-cf32.py",
+        input: "COMS-1.wav (787,612,160 int16 stereo samples)",
+        output: "Decoding/iq/coms1_iq.cf32 (5.868 GiB) & wav_metadata.csv",
+        shortTitle: "cs16 WAV → cf32 IQ Conversion",
+        fullTitle: "Stage 3: Chunked Baseband Conversion to coms1_iq.cf32 & Why We Do NOT Use GNU Radio's Wav File Source",
+        subtitle: "Converting 3.15 GB 16-bit integer PCM into 5.868 GiB IEEE-754 complex64 (cf32) while auditing full-pass signal integrity.",
+        whatHtml: `
+          <div class="space-y-4 text-sm text-slate-200 leading-relaxed">
+            <p>
+              <code class="font-mono text-sky-300">wav-cf32.py</code> streams all <code class="font-mono">787,612,160</code> stereo 16-bit signed integer samples from <code class="font-mono text-amber-300">COMS-1.wav</code> in memory-safe 10-million-sample chunks (~40 MB RAM per chunk), normalizes them into interleaved 32-bit complex floating-point numbers (<code class="font-mono text-emerald-300">Decoding/iq/coms1_iq.cf32</code>), writes <code class="font-mono">wav_metadata.csv</code>, and generates the four standalone Task A1 plots (<code class="font-mono">amplitude_analysis.png</code>, <code class="font-mono">signal_psd.png</code>, <code class="font-mono">spectrogram.jpg</code>, and <code class="font-mono">autocorrelation.png</code>).
+            </p>
+            <div class="rounded-xl border border-amber-500/40 bg-amber-500/10 p-4">
+              <h4 class="font-bold text-amber-300">Why We Do NOT Use GNU Radio's Built-In "Wav File Source" Block (4 Critical Engineering Reasons):</h4>
+              <ol class="mt-2 list-decimal pl-5 space-y-1.5 text-xs text-slate-200">
+                <li>
+                  <strong>32-Bit RIFF WAV Header Overflow (&gt;2 GiB / &gt;4 GiB Limit):</strong> Standard RIFF <code class="font-mono">.wav</code> headers store the data chunk byte size in a 32-bit integer (signed max <code class="font-mono">2,147,483,647</code> bytes = 2.0 GiB). Because <code class="font-mono">COMS-1.wav</code> is <strong>3.15 GB (3,150,448,684 bytes)</strong>, it overflows a 32-bit signed offset! Many C++ audio readers (including <code class="font-mono">gr::blocks::wavfile_source</code>) truncate or fail past 2 GiB, whereas a headerless raw binary <code class="font-mono">.cf32</code> read via <code class="font-mono">File Source</code> uses 64-bit OS file pointers with zero size limits.
+                </li>
+                <li>
+                  <strong>Dual Real Float Ports vs. Native Complex Stream:</strong> GNU Radio's <code class="font-mono">Wav File Source</code> outputs two separate orange <code class="font-mono">float</code> audio channels (Left and Right), requiring an extra <code class="font-mono">Float To Complex</code> block and doubling scheduler buffer copies. Pre-converting to <code class="font-mono">coms1_iq.cf32</code> allows a single blue <code class="font-mono">complex</code> <code class="font-mono">File Source</code> block to feed the <code class="font-mono">Rational Resampler</code> directly.
+                </li>
+                <li>
+                  <strong>Full-Recording Pre-Verification Before Demodulation:</strong> Streaming through <code class="font-mono">wav-cf32.py</code> audited all 787.6 million samples beforehand—proving <strong>0 clipped samples</strong>, <strong>0.0000 DC offset</strong>, and <strong>0.000088 I/Q cross-correlation</strong>.
+                </li>
+                <li>
+                  <strong>Universal SDR Binary Standard:</strong> Interleaved <code class="font-mono">cf32</code> (<code class="font-mono">np.complex64</code>) is the native format shared across GNU Radio, Inspectrum, and Python DSP tools.
+                </li>
+              </ol>
+            </div>
+          </div>
+        `,
+        mathHtml: `
+          <div class="space-y-4">
+            <div class="math-box rounded-xl p-4">
+              <div class="text-xs font-bold uppercase tracking-wider text-sky-400">1. 16-Bit Signed PCM (cs16) to Complex Float32 (cf32) Normalization</div>
+              <div class="mt-2 font-mono text-sm text-white">
+                x[n] = (I_int16[n] / 32768.0) + j · (Q_int16[n] / 32768.0),   where I_int16, Q_int16 ∈ [-32768, +32767]<br/>
+                Size_cf32 = 787,612,160 samples × 8 bytes/sample (4B float32 I + 4B float32 Q) = 6,300,897,280 bytes (5.868 GiB)
+              </div>
+            </div>
+
+            <div class="math-box rounded-xl p-4">
+              <div class="text-xs font-bold uppercase tracking-wider text-sky-400">2. Full-Pass DC Bias, RMS Amplitude &amp; I/Q Orthogonality Equations</div>
+              <div class="mt-2 font-mono text-sm text-white">
+                μ_I = (1/N) ∑ I[n] = -0.00000004 (int16 mean = -0.0012)   |   μ_Q = -0.00000009 (int16 mean = -0.0028)<br/>
+                RMS_I = sqrt( (1/N) ∑ I²[n] ) = 0.20715   |   RMS_Q = sqrt( (1/N) ∑ Q²[n] ) = 0.20734<br/>
+                ρ_IQ = Cov(I, Q) / (σ_I · σ_Q) = 0.000088 ≈ 0.0001 (Proves 90.00° I/Q Quadrature Orthogonality)
+              </div>
+            </div>
+          </div>
+        `,
+        dataHtml: `
+          <div class="rounded-xl border border-slate-800 bg-slate-950 p-4 font-mono text-xs text-slate-300">
+            <div class="font-bold text-white mb-3">Exact Contents of Decoding/analysis/wav_metadata.csv:</div>
+            <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+              <div class="rounded-lg bg-slate-900 p-2.5"><span class="text-slate-400">Sample Rate:</span><br/><span class="text-sky-300 font-bold">375,000 Hz</span></div>
+              <div class="rounded-lg bg-slate-900 p-2.5"><span class="text-slate-400">Total Samples:</span><br/><span class="text-sky-300 font-bold">787,612,160</span></div>
+              <div class="rounded-lg bg-slate-900 p-2.5"><span class="text-slate-400">Duration:</span><br/><span class="text-sky-300 font-bold">2,100.2991 s</span></div>
+              <div class="rounded-lg bg-slate-900 p-2.5"><span class="text-slate-400">Clipped Samples:</span><br/><span class="text-emerald-400 font-bold">0 (Peak = 0.442)</span></div>
+              <div class="rounded-lg bg-slate-900 p-2.5"><span class="text-slate-400">I / Q Mean (int16):</span><br/><span class="text-emerald-400 font-bold">-0.0012 / -0.0028</span></div>
+              <div class="rounded-lg bg-slate-900 p-2.5"><span class="text-slate-400">I / Q RMS (norm):</span><br/><span class="text-sky-300 font-bold">0.20715 / 0.20734</span></div>
+              <div class="rounded-lg bg-slate-900 p-2.5"><span class="text-slate-400">I / Q Peak (norm):</span><br/><span class="text-sky-300 font-bold">0.43967 / 0.44241</span></div>
+              <div class="rounded-lg bg-slate-900 p-2.5"><span class="text-slate-400">I/Q Correlation:</span><br/><span class="text-emerald-400 font-bold">0.000088</span></div>
+            </div>
+          </div>
+        `
+      },
+      {
+        id: 4,
+        stage: "STAGE 4",
+        script: "Decoder.grc → coms1_bpsk_receiver.py",
+        input: "Decoding/iq/coms1_iq.cf32 (375 kS/s complex)",
+        output: "soft_symbols.bin (1.00 GiB), hard_bits.bin (256 MiB)",
+        shortTitle: "GNU Radio BPSK Demodulator",
+        fullTitle: "Stage 4: GNU Radio BPSK Receiver Flowgraph (Decoder.grc → coms1_bpsk_receiver.py)",
+        subtitle: "Resampling 375 kS/s to 512 kS/s (exact 4.0 sps), matched RRC filtering, Costas carrier lock, and Mueller & Müller clock recovery.",
+        whatHtml: `
+          <div class="space-y-4 text-sm text-slate-200 leading-relaxed">
+            <p>
+              You designed the visual block diagram in <code class="font-mono text-sky-300">Decoder.grc</code>, which GNU Radio Companion compiled into <code class="font-mono text-amber-300">coms1_bpsk_receiver.py</code>. Executing this flowgraph streams <code class="font-mono">coms1_iq.cf32</code> through 9 precision DSP blocks to recover <code class="font-mono">268,838,283</code> synchronized BPSK soft symbols:
+            </p>
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-3 text-xs">
+              <div class="rounded-xl border border-slate-800 bg-slate-950 p-3.5">
+                <div class="font-mono font-bold text-sky-400">1. File Source → Rational Resampler (512/375)</div>
+                <p class="mt-1 text-slate-300">
+                  Converts the fractional <code class="font-mono">375,000 / 128,000 = 2.9296875 sps</code> rate into <code class="font-mono">512,000 Hz</code> so every symbol has an exact integer <strong>4.0 samples/symbol</strong>.
+                </p>
+              </div>
+              <div class="rounded-xl border border-slate-800 bg-slate-950 p-3.5">
+                <div class="font-mono font-bold text-sky-400">2. LPF (96 kHz) → RRC Filter (α=0.5, 45 Taps)</div>
+                <p class="mt-1 text-slate-300">
+                  The 96 kHz Low Pass Filter (16 kHz transition, Hamming) strips wideband noise outside the passband; the 45-tap Root-Raised Cosine filter completes Nyquist matched filtering to eliminate ISI.
+                </p>
+              </div>
+              <div class="rounded-xl border border-slate-800 bg-slate-950 p-3.5">
+                <div class="font-mono font-bold text-sky-400">3. AGC (100u) → Costas Loop (Order 2, 6.28m)</div>
+                <p class="mt-1 text-slate-300">
+                  AGC normalizes signal level to 1.0; the 2nd-order BPSK Costas Loop locks carrier phase and rotates all energy onto the horizontal In-Phase (I) axis.
+                </p>
+              </div>
+              <div class="rounded-xl border border-slate-800 bg-slate-950 p-3.5">
+                <div class="font-mono font-bold text-sky-400">4. Symbol Sync (Mueller &amp; Müller, SPS 4→1)</div>
+                <p class="mt-1 text-slate-300">
+                  Uses an 8-tap MMSE interpolating resampler driven by a Mueller &amp; Müller TED (<code class="font-mono">BW=10m</code>, <code class="font-mono">Damping=1.0</code>) to decimate from 4 sps to 1 synchronized symbol/bit at 128,000 sym/s.
+                </p>
+              </div>
+              <div class="rounded-xl border border-slate-800 bg-slate-950 p-3.5">
+                <div class="font-mono font-bold text-sky-400">5. Complex To Real → File Sink (Float)</div>
+                <p class="mt-1 text-slate-300">
+                  Extracts the real In-Phase coordinate (<code class="font-mono">re</code> orange port) into <code class="font-mono text-emerald-300">soft_symbols.bin</code> (32-bit floats) so the downstream Viterbi decoder receives full Euclidean confidence metrics.
+                </p>
+              </div>
+              <div class="rounded-xl border border-slate-800 bg-slate-950 p-3.5">
+                <div class="font-mono font-bold text-sky-400">6. Binary Slicer → File Sink (Byte)</div>
+                <p class="mt-1 text-slate-300">
+                  Slices <code class="font-mono">I ≥ 0 → 1</code> and <code class="font-mono">I &lt; 0 → 0</code> (<code class="font-mono">purple</code> byte port) into <code class="font-mono text-amber-300">hard_bits.bin</code> while <code class="font-mono">QT GUI Constellation Sink</code> proves clean lock at <code class="font-mono">I ≈ ±1.20, Q ≈ 0.00</code>.
+                </p>
+              </div>
+            </div>
+          </div>
+        `,
+        mathHtml: `
+          <div class="space-y-4">
+            <div class="math-box rounded-xl p-4">
+              <div class="text-xs font-bold uppercase tracking-wider text-sky-400">1. Polyphase Rational Resampler Math (375 kHz → 512 kHz)</div>
+              <div class="mt-2 font-mono text-sm text-white">
+                f_s,out = f_s,in × (L / M) = 375,000 Hz × (512 / 375) = 512,000 Hz<br/>
+                SPS_out = f_s,out / R_s = 512,000 / 128,000 = 4.0000 samples/symbol
+              </div>
+            </div>
+
+            <div class="math-box rounded-xl p-4">
+              <div class="text-xs font-bold uppercase tracking-wider text-sky-400">2. 2nd-Order BPSK Costas Loop Phase Error Detector</div>
+              <div class="mt-2 font-mono text-sm text-white">
+                y[n] = x_rrc[n] · exp(-j θ_hat[n])<br/>
+                e_φ[n] = Re(y[n]) · Im(y[n]) ≈ (1/2) |y[n]|² sin(2 Δθ)<br/>
+                ω_hat[n+1] = ω_hat[n] + β · e_φ[n],   θ_hat[n+1] = θ_hat[n] + ω_hat[n+1] + α · e_φ[n]
+              </div>
+            </div>
+
+            <div class="math-box rounded-xl p-4">
+              <div class="text-xs font-bold uppercase tracking-wider text-sky-400">3. Mueller &amp; Müller Timing Error Detector (TED)</div>
+              <div class="mt-2 font-mono text-sm text-white">
+                e_τ[k] = d_hat[k-1] · I[k] - d_hat[k] · I[k-1],   where d_hat[k] = sgn(I[k]) ∈ {-1, +1}
+              </div>
+              <p class="mt-1.5 text-xs text-slate-300">
+                Drives the 8-tap MMSE fractional interpolator to sample at the exact peak of the Raised-Cosine eye opening.
+              </p>
+            </div>
+          </div>
+        `,
+        dataHtml: `
+          <div class="rounded-xl border border-slate-800 bg-slate-950 p-4 font-mono text-xs text-slate-300 space-y-2">
+            <div class="font-bold text-white">Generated Demodulator Outputs in D:\\SDR ESA\\Decoding\\demodulated\\:</div>
+            <div>• <span class="text-sky-300">soft_symbols.bin</span> : 1,075,353,132 bytes (268,838,283 float32 soft symbols @ 128,000 sym/s)</div>
+            <div>• <span class="text-sky-300">hard_bits.bin</span>    : 268,838,283 bytes (268,838,283 uint8 sliced 0/1 bits)</div>
+            <div>• <span class="text-emerald-300">Constellation Proof (image_3c938a.png)</span> : BPSK clusters locked on horizontal I-axis at ±1.20, Q spread within ±0.35</div>
+          </div>
+        `
+      },
+      {
+        id: 5,
+        stage: "STAGE 5",
+        script: "FEC_CADU_Recovery.py",
+        input: "soft_symbols.bin (268,838,283 float32 symbols)",
+        output: "recovered_cadu.bin (16,404 CADUs = 16,797,696 B) & frame_report.txt",
+        shortTitle: "Viterbi FEC, ASM & PN Sync",
+        fullTitle: "Stage 5: Vectorized Rate-1/2 K=7 Viterbi Decoder, 0x1ACFFC1D ASM Sync & CCSDS Derandomiser",
+        subtitle: "Collapsing 268.8M soft symbols into 134.4M info bits, resolving phase ambiguity, and recovering 16,404 valid 1024-byte CADUs.",
+        whatHtml: `
+          <div class="space-y-4 text-sm text-slate-200 leading-relaxed">
+            <p>
+              <code class="font-mono text-sky-300">FEC_CADU_Recovery.py</code> performs the complete CCSDS 131.0-B physical-layer coding and synchronization chain in Python using vectorized NumPy trellis operations:
+            </p>
+            <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+              <div class="rounded-xl border border-slate-800 bg-slate-950/70 p-4">
+                <h4 class="font-bold text-sky-400">1. Auto-Phase Lock &amp; 64-State Soft Viterbi Trellis</h4>
+                <p class="mt-1.5 text-xs text-slate-300">
+                  Tests both symbol-pair alignments (<code class="font-mono">offset=0</code> vs. <code class="font-mono">offset=1</code>) and G2 inversion conventions on the first 131,072 symbols, automatically locking onto <strong><code class="font-mono text-emerald-300">offset=1, invert_g2=False</code></strong> where ASM correlation reaches 32.0/32.0. Decodes all 268.8M symbols in 2,097,152-symbol chunks (with 128-symbol traceback overlap) into <code class="font-mono">Decoding/channel_decoded/decoded_bits.bin</code>.
+                </p>
+              </div>
+              <div class="rounded-xl border border-slate-800 bg-slate-950/70 p-4">
+                <h4 class="font-bold text-sky-400">2. Bipolar 0x1ACFFC1D ASM Correlation &amp; 180° Resolution</h4>
+                <p class="mt-1.5 text-xs text-slate-300">
+                  Correlates the bipolar decoded bit stream against the 32-bit CCSDS Attached Sync Marker (<code class="font-mono text-amber-300">0x1ACFFC1D</code>). Peaks separated by 8,192 bits (1,024 bytes) with <code class="font-mono">|corr| ≥ 26.0</code> mark valid CADU frames. If <code class="font-mono">corr &lt; 0</code>, the script flips all bits (<code class="font-mono">f_bits ^= 1</code>) to resolve 180° Costas phase ambiguity (<span class="text-emerald-300">16,404 normal, 0 inverted</span>).
+                </p>
+              </div>
+              <div class="rounded-xl border border-slate-800 bg-slate-950/70 p-4">
+                <h4 class="font-bold text-sky-400">3. CCSDS 255-Byte Pseudo-Random Derandomiser</h4>
+                <p class="mt-1.5 text-xs text-slate-300">
+                  Generates the standard 1,020-byte lookup table from the CCSDS LFSR polynomial <code class="font-mono">h(x) = x⁸ + x⁷ + x⁵ + x³ + 1</code> (initialized to <code class="font-mono">0xFF</code> right after the 4-byte ASM) and XORs bytes <code class="font-mono">4..1023</code> of every frame to restore the unscrambled AOS Transfer Frame.
+                </p>
+              </div>
+              <div class="rounded-xl border border-slate-800 bg-slate-950/70 p-4">
+                <h4 class="font-bold text-sky-400">4. AOS Primary Header Validation (+8 Frames Over SatDump)</h4>
+                <p class="mt-1.5 text-xs text-slate-300">
+                  Parses the 16-bit AOS header word at <code class="font-mono">frame[4:6]</code> using the exact CCSDS bitmasks (<code class="font-mono">VN = (w&gt;&gt;14)&amp;0x03 = 1</code>, <code class="font-mono">SCID = (w&gt;&gt;6)&amp;0xFF = 195</code>, <code class="font-mono">VCID = w&amp;0x3F</code>), logging all <strong>16,404</strong> recovered frames in <code class="font-mono">frame_report.txt</code>.
+                </p>
+              </div>
+            </div>
+          </div>
+        `,
+        mathHtml: `
+          <div class="space-y-4">
+            <div class="math-box rounded-xl p-4">
+              <div class="text-xs font-bold uppercase tracking-wider text-sky-400">1. CCSDS Rate-1/2, K=7 Convolutional Code &amp; Viterbi ACS Metric</div>
+              <div class="mt-2 font-mono text-sm text-white">
+                G_1 = 171_oct = 121_dec = 0x79 = 1 + D + D² + D³ + D⁶<br/>
+                G_2 = 133_oct = 91_dec  = 0x5B = 1 + D² + D³ + D⁵ + D⁶<br/>
+                M_t(s) = max_{s' → s} [ M_{t-1}(s') + s_{0,t} · b_0(s'→s) + s_{1,t} · b_1(s'→s) ]   for s ∈ {0..63}
+              </div>
+            </div>
+
+            <div class="math-box rounded-xl p-4">
+              <div class="text-xs font-bold uppercase tracking-wider text-sky-400">2. 32-Bit ASM Correlation &amp; 255-Byte CCSDS LFSR Derandomiser</div>
+              <div class="mt-2 font-mono text-sm text-white">
+                ASM = 0x1ACFFC1D = 00011010 11001111 11111100 00011101_2 (32 bits)<br/>
+                LFSR Polynomial: h(x) = x⁸ + x⁷ + x⁵ + x³ + 1,   Seed = 0xFF at Byte 4 of each CADU<br/>
+                new_bit = ((lfsr &gt;&gt; 7) ^ (lfsr &gt;&gt; 5) ^ (lfsr &gt;&gt; 3) ^ (lfsr &gt;&gt; 0)) &amp; 1<br/>
+                CADU_derand[4:1024] = CADU_raw[4:1024] ⊕ PN_TABLE[0:1020]
+              </div>
+            </div>
+
+            <div class="math-box rounded-xl p-4">
+              <div class="text-xs font-bold uppercase tracking-wider text-sky-400">3. CCSDS AOS Primary Header 16-Bit Word Bitmasks (Bytes 4..5)</div>
+              <div class="mt-2 font-mono text-sm text-white">
+                word = int.from_bytes(frame[4:6], "big")<br/>
+                VN   = (word &gt;&gt; 14) &amp; 0x03  →  1 (CCSDS AOS Version 2)<br/>
+                SCID = (word &gt;&gt; 6)  &amp; 0xFF  →  195 (COMS-1 / Chollian-1)<br/>
+                VCID =  word        &amp; 0x3F  →  {1: SWIR, 2: WV, 3: IR1, 11: ADD_CT, 63: Idle}
+              </div>
+            </div>
+          </div>
+        `,
+        dataHtml: `
+          <div class="rounded-xl border border-slate-800 bg-slate-950 p-4 font-mono text-xs text-slate-300">
+            <div class="font-bold text-white mb-2">Exact Console &amp; frame_report.txt Output (D:\\SDR ESA\\Decoding\\frames\\):</div>
+            <pre class="overflow-x-auto rounded-lg bg-slate-900 p-3 text-emerald-300">COMS-1 LRIT PART 1 (MEMBER A) CADU RECOVERY REPORT
+==================================================
+Total Recovered CADUs      : 16404
+Output File Size (Bytes)   : 16,797,696
+Frame Length (Bytes)       : 1024 (4B ASM + 1020B Derandomised AOS Frame)
+Viterbi Alignment & G2 Inv : offset=1, invert_g2=False
+Normal / Inverted Frames   : 16404 normal, 0 inverted
+
+DETECTED (VERSION, SCID, VCID) FRAME COUNTS:
+  VN=1 | SCID=195 | VCID= 1 :    671 frames  (SWIR - APID 32)
+  VN=1 | SCID=195 | VCID= 2 :    288 frames  (WV   - APID 64)
+  VN=1 | SCID=195 | VCID= 3 :   1077 frames  (IR1  - APID 96)
+  VN=1 | SCID=195 | VCID=11 :    573 frames  (ADD_CT - APID 364)
+  VN=1 | SCID=195 | VCID=63 :  13795 frames  (Idle Fill Frames)</pre>
+          </div>
+        `
+      },
+      {
+        id: 6,
+        stage: "STAGE 6",
+        script: "CADU_IMG.py",
+        input: "recovered_cadu.bin (16,404 CADUs) & KMA Key 0xD7",
+        output: "32 .lrit files → 31 PNG segments → 9 Stitched Composites",
+        shortTitle: "M_PDU, DES-ECB & Stitching",
+        fullTitle: "Stage 6: AOS/M_PDU/CCSDS Unpacking, Built-In Anaconda cryptography DES-ECB Decryption & Stitching",
+        subtitle: "Stripping 128B RS parity, 2B CRC-16, and 10B CP_PDU headers, decrypting Single-Key DES via TripleDES(key_8bytes), and stitching all 9 composites.",
+        whatHtml: `
+          <div class="space-y-4 text-sm text-slate-200 leading-relaxed">
+            <p>
+              <code class="font-mono text-sky-300">CADU_IMG.py</code> executes the entire link-to-application protocol stack and cryptographic image reconstruction in under 3 seconds using zero external installs:
+            </p>
+            <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+              <div class="rounded-xl border border-slate-800 bg-slate-950/70 p-4">
+                <h4 class="font-bold text-sky-400">1. Stripping the 128-Byte Reed-Solomon Parity Tail</h4>
+                <p class="mt-1.5 text-xs text-slate-300">
+                  Each 1024-byte CADU ends with 128 bytes of interleaved <code class="font-mono">RS(255,223)</code> parity at <code class="font-mono text-rose-300">frame[896:1024]</code>. The script slices strictly <code class="font-mono text-emerald-300">zone = frame[12:896]</code> (the 884-byte M_PDU Packet Zone) and checks 24-bit VC sequence continuity (<code class="font-mono">frame[6:9]</code>) using the 11-bit First Header Pointer (<code class="font-mono">fhp = int.from_bytes(frame[10:12], 'big') &amp; 0x07FF</code>).
+                </p>
+              </div>
+              <div class="rounded-xl border border-slate-800 bg-slate-950/70 p-4">
+                <h4 class="font-bold text-sky-400">2. Stripping 2B CCSDS CRC-16 &amp; 10B CP_PDU Header</h4>
+                <p class="mt-1.5 text-xs text-slate-300">
+                  Every full CCSDS Space Packet is 8,198 bytes (6B header + 8,190B data + 2B CRC-16 checksum). Slicing <code class="font-mono">payload = pkt[6:-2]</code> strips the 6B header and trailing 2B CRC-16. On first segments (<code class="font-mono">seq_flags == 1</code>), slicing <code class="font-mono">payload[10:]</code> removes the 10-byte CP_PDU transport header, yielding all <strong>32 byte-exact <code class="font-mono">.lrit</code> files</strong>.
+                </p>
+              </div>
+              <div class="rounded-xl border border-amber-500/40 bg-amber-500/10 p-4">
+                <h4 class="font-bold text-amber-300">3. Built-In Anaconda <code class="font-mono">cryptography</code> DES-ECB Decryption</h4>
+                <p class="mt-1.5 text-xs text-slate-200">
+                  LRIT Header Record Type 7 (<code class="font-mono">0x000000D7</code>) specifies Single-Key DES-ECB encryption with KMA Key <code class="font-mono">0xD7</code> (8 bytes). Because <code class="font-mono">pycryptodome</code> was not installed, we used Anaconda's built-in <code class="font-mono">cryptography</code> library (<code class="font-mono">algorithms.TripleDES(key_8bytes)</code>). Passing a single 8-byte key into TripleDES sets <code class="font-mono">K1 = K2 = K3 = K</code>, where the first two stages cancel (<code class="font-mono">E_K(D_K(C)) = C</code>), executing pure Single-Key DES-ECB decryption natively!
+                </p>
+              </div>
+              <div class="rounded-xl border border-slate-800 bg-slate-950/70 p-4">
+                <h4 class="font-bold text-sky-400">4. JPEG Segment Decompression &amp; Vertical Stitching</h4>
+                <p class="mt-1.5 text-xs text-slate-300">
+                  Decompresses the decrypted JPEG streams (<code class="font-mono">raw[total_hdr_len:]</code>) into 31 individual <code class="font-mono">1547 × 309/307</code> grayscale PNG segments in <code class="font-mono">Decoding/segments/</code> and stitches segments <code class="font-mono">_01</code> through <code class="font-mono">_04</code> vertically into the <strong>9 final composite images</strong> with a <strong>100.00% bit-for-bit pixel match (Max Diff = 0, SSIM = 1.0000)</strong> against SatDump!
+                </p>
+              </div>
+            </div>
+          </div>
+        `,
+        mathHtml: `
+          <div class="space-y-4">
+            <div class="math-box rounded-xl p-4">
+              <div class="text-xs font-bold uppercase tracking-wider text-sky-400">1. Why Built-In TripleDES(key_8bytes) Equals Single-Key DES-ECB Decryption</div>
+              <div class="mt-2 font-mono text-sm text-white">
+                3DES_Decrypt(K_1, K_2, K_3; C) = D_{K_1}( E_{K_2}( D_{K_3}(C) ) )<br/>
+                When K_1 = K_2 = K_3 = K (single 8-byte KMA key 0xD7):<br/>
+                D_K( E_K( D_K(C) ) ) = D_K( C )   because E_K( D_K(C) ) = C identically!<br/>
+                n_blk = (len(payload) // 8) * 8  ⇒  decrypted = des_ecb_decrypt(key_d7, payload[:n_blk]) + payload[n_blk:]
+              </div>
+            </div>
+
+            <div class="math-box rounded-xl p-4">
+              <div class="text-xs font-bold uppercase tracking-wider text-sky-400">2. CCSDS Space Packet &amp; LRIT File Slicing Equations</div>
+              <div class="mt-2 font-mono text-sm text-white">
+                total_pkt_len = 6 + Packet_Data_Length + 1 = 6 + 8191 + 1 = 8,198 bytes<br/>
+                seq_flags = (int.from_bytes(pkt[2:4], "big") &gt;&gt; 14) &amp; 0x03<br/>
+                First Segment (seq_flags == 1):  lrit_buf = bytearray(pkt[16:-2])  # Skips 6B CCSDS + 10B CP_PDU, strips 2B CRC-16<br/>
+                Cont / Last  (seq_flags == 0,2): lrit_buf.extend(pkt[6:-2])        # Skips 6B CCSDS, strips 2B CRC-16
+              </div>
+            </div>
+          </div>
+        `,
+        dataHtml: `
+          <div class="rounded-xl border border-slate-800 bg-slate-950 p-4 font-mono text-xs text-slate-300 space-y-2">
+            <div class="font-bold text-white">All 32 Recovered .lrit Files in D:\\SDR ESA\\Decoding\\lrit_files\\:</div>
+            <div>• <span class="text-amber-300">VCID 1 (SWIR, 10 files):</span> IMG_ENH_32_SWIR_01..04 (55.8–62.6 KB), IMG_ENH_33_SWIR_01..04 (54.6–62.3 KB), IMG_ENH_34_SWIR_01..02 (53.6–61.5 KB)</div>
+            <div>• <span class="text-sky-300">VCID 2 (WV, 10 files):</span> IMG_ENH_32_WV_01..04 (23.0–26.1 KB), IMG_ENH_33_WV_01..04 (23.0–26.1 KB), IMG_ENH_34_WV_01..02 (22.9–26.1 KB)</div>
+            <div>• <span class="text-rose-300">VCID 3 (IR1, 11 files):</span> IMG_ENH_32_IR1_01..04 (79.2–92.6 KB), IMG_ENH_33_IR1_01..04 (78.6–92.7 KB), IMG_ENH_34_IR1_01..03 (77.9–89.1 KB)</div>
+            <div>• <span class="text-purple-300">VCID 11 (ADD_CT, 1 file):</span> ADD_CT_04_20190512_093010_00.lrit (505,701 bytes)</div>
+          </div>
+        `
+      },
+      {
+        id: 7,
+        stage: "STAGE 7",
+        script: "Color_Analyse.py",
+        input: "9 Grayscale Composites & .lrit Header Type 3 LUTs",
+        output: "COLORED_OUTPUT/ & ANALYSIS_PLOTS/ (CSV + TXT + PNGs)",
+        shortTitle: "Kelvin, Entropy & Optical Flow",
+        fullTitle: "Stage 7: Multispectral Colorization, Top-Aligned Merging, Kelvin Calibration & Optical Flow (Color_Analyse.py)",
+        subtitle: "CLAHE false-colour enhancement, top-aligned 09:54:10 merging, Header Type 3 Kelvin calibration, Shannon entropy, Sobel edges, and Farnebäck cloud motion.",
+        whatHtml: `
+          <div class="space-y-4 text-sm text-slate-200 leading-relaxed">
+            <p>
+              <code class="font-mono text-sky-300">Color_Analyse.py</code> transforms the 9 reconstructed grayscale images into radiometrically calibrated temperature maps, multispectral false-colour suites, and quantitative meteorological proof plots in <code class="font-mono text-amber-300">Decoding/COLORED_OUTPUT/</code> and <code class="font-mono text-emerald-300">Decoding/ANALYSIS_PLOTS/</code>:
+            </p>
+            <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+              <div class="rounded-xl border border-slate-800 bg-slate-950/70 p-4">
+                <h4 class="font-bold text-sky-400">1. CLAHE Enhancement &amp; Top-Aligned Partial Merging (09:54:10)</h4>
+                <p class="mt-1.5 text-xs text-slate-300">
+                  Applies Contrast-Limited Adaptive Histogram Equalization (<code class="font-mono">clipLimit=2.5, 8×8 tiles</code>) with outer space (<code class="font-mono">gray ≤ 2</code>) masked to pure black. Because COMS-1 scans North-to-South, row <code class="font-mono">y = 0</code> is the exact same northern horizon across all 9 images. For <code class="font-mono">IMG_ENH_34</code> (<code class="font-mono">09:54:10 UTC</code>, where IR1 has 926 rows and SWIR/WV have 618 rows), slicing <code class="font-mono">[:618, :1547]</code> merges the top 2 segments without vertical stretching, while <code class="font-mono">RGB_FALSE_COLOR_HYBRID_926.png</code> blends the 3rd IR1 segment underneath.
+                </p>
+              </div>
+              <div class="rounded-xl border border-slate-800 bg-slate-950/70 p-4">
+                <h4 class="font-bold text-sky-400">2. Physical Kelvin Calibration (LRIT Header Record Type 3)</h4>
+                <p class="mt-1.5 text-xs text-slate-300">
+                  Parses the 256-entry <code class="font-mono">count:=kelvin</code> lookup table embedded inside Header Record Type 3 of each channel's <code class="font-mono">.lrit</code> file. Because meteorological IR uses an inverted scale (warm surface = dark low count, cold cloud top = bright high count), count 0..237 maps to <span class="text-rose-300 font-mono">347.50K → 136.41K (IR1)</span>, <span class="text-sky-300 font-mono">340.96K → 168.91K (WV)</span>, and <span class="text-amber-300 font-mono">354.18K → 225.44K (SWIR)</span>.
+                </p>
+              </div>
+              <div class="rounded-xl border border-slate-800 bg-slate-950/70 p-4">
+                <h4 class="font-bold text-sky-400">3. Shannon Entropy, Sobel Edges &amp; Cold Cloud Mask</h4>
+                <p class="mt-1.5 text-xs text-slate-300">
+                  Proves that <strong>IR1</strong> has the highest information complexity (<span class="text-sky-300 font-mono">H = 6.4604 bits</span>) and sharpest edges (<span class="text-amber-300 font-mono">Sobel = 0.0192</span>, 7.4× sharper than WV's <code class="font-mono">0.0026</code>). Thresholding calibrated IR1 at <code class="font-mono">Tb &lt; 235 K (-38.15°C)</code> and <code class="font-mono">Tb &lt; 215 K (-58.15°C)</code> isolates <span class="text-emerald-300 font-mono">7.08%–7.66%</span> cold anvil cloud shields and <span class="text-emerald-300 font-mono">1.09%–1.14%</span> deep convective thunderstorm cores.
+                </p>
+              </div>
+              <div class="rounded-xl border border-slate-800 bg-slate-950/70 p-4">
+                <h4 class="font-bold text-sky-400">4. Temporal Difference Maps &amp; Farnebäck Optical Flow</h4>
+                <p class="mt-1.5 text-xs text-slate-300">
+                  Computes absolute pixel differences <code class="font-mono">|I(t2) - I(t1)|</code> and dense pyramidal Farnebäck optical flow across both 15-minute intervals (<code class="font-mono">09:24→09:39</code> full disk and <code class="font-mono">09:39→09:54</code> top-aligned overlap), tracking eastward mid-latitude jet-stream motion averaging <span class="text-emerald-300 font-mono">1.22 to 1.26 px</span> (95th percentile <code class="font-mono">3.85 to 4.31 px</code>) in IR1.
+                </p>
+              </div>
+            </div>
+          </div>
+        `,
+        mathHtml: `
+          <div class="space-y-4">
+            <div class="math-box rounded-xl p-4">
+              <div class="text-xs font-bold uppercase tracking-wider text-sky-400">1. Shannon Entropy (Information Richness in Bits/Pixel)</div>
+              <div class="mt-2 font-mono text-sm text-white">
+                H = - ∑_{i=0}^{255} p_i · log_2(p_i),   where p_i = count(pixel == i) / N_total ∈ [0, 1]   (Max = 8.0 bits)
+              </div>
+              <p class="mt-1.5 text-xs text-slate-300">
+                Measured Means: <strong>IR1 = 6.4604 bits</strong> (multi-layer surface + cloud temperatures), <strong>SWIR = 5.4937 bits</strong>, <strong>WV = 4.2985 bits</strong> (smooth upper-tropospheric moisture blanket clustered at median count 221.0).
+              </p>
+            </div>
+
+            <div class="math-box rounded-xl p-4">
+              <div class="text-xs font-bold uppercase tracking-wider text-sky-400">2. Sobel Spatial Edge Gradient Magnitude ||∇I||</div>
+              <div class="mt-2 font-mono text-sm text-white">
+                G_x = [[-1, 0, +1], [-2, 0, +2], [-1, 0, +1]] * I,   G_y = [[-1, -2, -1], [0, 0, 0], [+1, +2, +1]] * I<br/>
+                ||∇I|| = sqrt( G_x² + G_y² )   ⇒   Mean IR1 = 0.0192  |  Mean SWIR = 0.0097  |  Mean WV = 0.0026
+              </div>
+            </div>
+
+            <div class="math-box rounded-xl p-4">
+              <div class="text-xs font-bold uppercase tracking-wider text-sky-400">3. Farnebäck Quadratic Polynomial Dense Optical Flow</div>
+              <div class="mt-2 font-mono text-sm text-white">
+                f_1(x) = x^T A_1 x + b_1^T x + c_1,   f_2(x) = f_1(x - d) = x^T A_1 x + (b_1 - 2 A_1 d)^T x + c_2<br/>
+                2 A_1 d = -(b_2 - b_1)   ⇒   d = (Δx, Δy) = -(1/2) A_1^{-1} (b_2 - b_1),   ||d|| = sqrt(Δx² + Δy²)
+              </div>
+            </div>
+          </div>
+        `,
+        dataHtml: `
+          <div class="rounded-xl border border-slate-800 bg-slate-950 p-4 font-mono text-xs text-slate-300 space-y-2">
+            <div class="font-bold text-white">Generated Deliverables in D:\\SDR ESA\\Decoding\\ANALYSIS_PLOTS\\:</div>
+            <div>• <span class="text-sky-300">1_multispectral_3x4_showcase.png</span> (12-panel false-colour &amp; top-aligned composite grid)</div>
+            <div>• <span class="text-sky-300">2_kelvin_calibration_and_cloud_mask.png</span> (Header Type 3 LUTs, Kelvin histograms, cold cloud mask, top-618 stability, entropy &amp; Sobel map)</div>
+            <div>• <span class="text-sky-300">3_temporal_flow_and_diff_IR1.png, SWIR.png, WV.png</span> (15-min difference heatmaps &amp; optical-flow quiver maps)</div>
+            <div>• <span class="text-emerald-300">complete_image_analysis_report.csv</span> &amp; <span class="text-amber-300">detailed_analysis_explanation.txt</span></div>
+          </div>
+        `
+      }
+    ];
+
+    // 2. Complete 9-Image Quantitative & Kelvin Dataset
+    const IMAGE_METRICS = [
+      { prod: "IMG_ENH_32", ch: "IR1",  utc: "09:24:10", w: 1547, h: 1234, mean: 138.53, med: 132.0, std: 41.91, ent: 6.4387, sobel: 0.0197, kMean: 277.41, cMean: 4.26,   kMin: 180.25, kMax: 347.12, top618: 272.40, cold235: "7.08%", cold215: "1.14%" },
+      { prod: "IMG_ENH_32", ch: "SWIR", utc: "09:24:10", w: 1547, h: 1234, mean: 203.07, med: 209.0, std: 45.85, ent: 5.4964, sobel: 0.0098, kMean: 289.05, cMean: 15.90,  kMin: 225.44, kMax: 354.04, top618: 284.92, cold235: "—",     cold215: "—" },
+      { prod: "IMG_ENH_32", ch: "WV",   utc: "09:24:10", w: 1547, h: 1234, mean: 210.98, med: 221.0, std: 45.86, ent: 4.3547, sobel: 0.0025, kMean: 238.39, cMean: -34.76, kMin: 168.91, kMax: 340.73, top618: 236.98, cold235: "—",     cold215: "—" },
+      { prod: "IMG_ENH_33", ch: "IR1",  utc: "09:39:20", w: 1547, h: 1234, mean: 138.72, med: 133.0, std: 41.85, ent: 6.4327, sobel: 0.0195, kMean: 277.30, cMean: 4.15,   kMin: 176.34, kMax: 347.12, top618: 272.24, cold235: "7.10%", cold215: "1.14%" },
+      { prod: "IMG_ENH_33", ch: "SWIR", utc: "09:39:20", w: 1547, h: 1234, mean: 203.43, med: 210.0, std: 45.85, ent: 5.4705, sobel: 0.0096, kMean: 288.74, cMean: 15.59,  kMin: 225.44, kMax: 354.04, top618: 284.51, cold235: "—",     cold215: "—" },
+      { prod: "IMG_ENH_33", ch: "WV",   utc: "09:39:20", w: 1547, h: 1234, mean: 210.93, med: 221.0, std: 45.85, ent: 4.3588, sobel: 0.0025, kMean: 238.47, cMean: -34.68, kMin: 168.91, kMax: 340.73, top618: 237.12, cold235: "—",     cold215: "—" },
+      { prod: "IMG_ENH_34", ch: "IR1",  utc: "09:54:10", w: 1547, h: 926,  mean: 138.49, med: 136.0, std: 45.36, ent: 6.5098, sobel: 0.0185, kMean: 275.97, cMean: 2.82,   kMin: 180.25, kMax: 347.12, top618: 272.22, cold235: "7.66%", cold215: "1.09%" },
+      { prod: "IMG_ENH_34", ch: "SWIR", utc: "09:54:10", w: 1547, h: 618,  mean: 197.58, med: 217.0, std: 63.14, ent: 5.5143, sobel: 0.0096, kMean: 284.15, cMean: 11.00,  kMin: 225.44, kMax: 354.04, top618: 284.15, cold235: "—",     cold215: "—" },
+      { prod: "IMG_ENH_34", ch: "WV",   utc: "09:54:10", w: 1547, h: 618,  mean: 201.98, med: 221.0, std: 63.34, ent: 4.1820, sobel: 0.0029, kMean: 237.15, cMean: -36.00, kMin: 168.91, kMax: 340.73, top618: 237.15, cold235: "—",     cold215: "—" }
+    ];
+
+    // 3. 10-Slide PowerPoint Deck Outline
+    const PPT_SLIDES = [
+      {
+        num: 1,
+        title: "End-to-End SDR Reception, CCSDS Decoding & Meteorological Analysis of COMS-1 LRIT",
+        visual: "1_multispectral_3x4_showcase.png + Project Pipeline Diagram",
+        bullets: [
+          "Satellite Mission: COMS-1 (Chollian-1, SCID 195 @ 128.2°E) geostationary weather satellite downlink.",
+          "Input Signal: 3.15 GB raw stereo 16-bit PCM (cs16) baseband recording (COMS-1.wav, 375 kS/s, 35.00 min).",
+          "Objective: Build a custom GNU Radio + Python receiver from scratch to demodulate BPSK, decode CCSDS FEC/protocols, decrypt DES-ECB segments, and perform physical Kelvin & optical-flow cloud analysis.",
+          "Key Achievement: Recovered 16,404 error-free CADU frames (+8 more frames than SatDump's 16,396) and reconstructed all 9 multispectral images with 100.00% bit-for-bit accuracy (SSIM = 1.0000)."
+        ],
+        notes: "Introduce the division of work: Member A handled physical-layer diagnostics, GNU Radio BPSK demodulation, Viterbi/ASM/PN decoding, and protocol/DES decryption; Member B handled multispectral visualization, physical Kelvin calibration, and temporal cloud-motion analytics."
+      },
+      {
+        num: 2,
+        title: "Blind Signal Verification & Cyclostationary Proofs (wavinspect.py)",
+        visual: "master_analysis_v2_2.jpg (Panels 1, 2, 3, 7, 8) & signal_psd.png",
+        bullets: [
+          "RRC Spectral Mask: Welch PSD confirms a flat ±64 kHz Nyquist passband rolling off at ±96 kHz (RRC α = 0.5 for R_s = 128 ksym/s).",
+          "Baud-Rate Proof: Envelope fluctuation PSD (|IQ|²) exposes a sharp clock spike at 128,002.2 Hz, proving 128,000 symbols/s.",
+          "BPSK & Zero-IF Proof: Squaring the complex signal (I + jQ)² strips binary ±1 modulation ((±1)² = +1), producing a single CW peak at 2fc = +0.00 Hz (fc = 0.00 Hz).",
+          "Link-Layer Periodicity in Raw IQ: Extended FFT autocorrelation spikes at Lag 331 (113 sym), Lag 1163 (397 sym), and Lag 1494 (510 sym, R = 0.7824) during VCID 63 idle frames, dropping to ~0.002 during the 4 encrypted image bursts."
+        ],
+        notes: "Emphasize how we proved the recording could be decoded before touching GNU Radio by mathematically proving the symbol rate, BPSK modulation, and CCSDS 255-byte scrambler periodicity."
+      },
+      {
+        num: 3,
+        title: "COMS-1 / GK-2A Protocol Heritage & Baseband Normalization (wav-cf32.py)",
+        visual: "amplitude_analysis.png + spectrogram.jpg + wav_metadata.csv Table",
+        bullets: [
+          "Why GK-2A LRIT Decodes COMS-1: GK-2A replaced COMS-1 at 128.2°E and retained identical LRIT physical/link layers (128 ksym/s BPSK, K=7 Viterbi, 255B PN, RS(255,223) I=4, and KMA DES Key 0xD7).",
+          "Why We Convert cs16 WAV → cf32 Instead of GNU Radio 'Wav File Source': (1) 3.15 GB WAV overflows 32-bit signed RIFF chunk limits (>2 GiB), (2) native complex64 avoids dual float port copies, and (3) chunked streaming pre-audits the entire recording.",
+          "Full-File Signal Audit (787,612,160 samples): 0 clipped samples (peak = 0.442), 0.0000 DC offset, balanced RMS (0.20715 vs 0.20734), and I/Q correlation ρ = 0.000088 (orthogonal quadrature)."
+        ],
+        notes: "Explain the exact normalization equation x[n] = I[n]/32768 + j*Q[n]/32768 producing the 5.868 GiB coms1_iq.cf32 file."
+      },
+      {
+        num: 4,
+        title: "GNU Radio BPSK Demodulator Architecture (Decoder.grc → coms1_bpsk_receiver.py)",
+        visual: "Flowgraph Screenshot (image_7289bb.png) + Locked Constellation (image_3c938a.png)",
+        bullets: [
+          "Polyphase Rational Resampler (512 / 375): Resamples 375 kS/s (2.9296875 sps) to 512 kS/s for an exact integer 4.0 samples/symbol.",
+          "Filtering & Gain Control: 96 kHz Low-Pass Filter strips out-of-band noise; 45-tap RRC Filter (α = 0.5) eliminates ISI; AGC normalizes amplitude to 1.0.",
+          "Carrier & Timing Recovery: 2nd-Order Costas Loop (BW = 6.28m, error = Re(y)·Im(y)) locks phase onto the I-axis; Symbol Sync (Mueller & Müller TED, 8-tap MMSE FIR) decimates 4 sps → 1 sps at 128,000 sym/s.",
+          "Demodulator Outputs: Tightly locked BPSK constellation at I ≈ ±1.20, Q ≈ 0.00, writing 268,838,283 float32 soft symbols (soft_symbols.bin) and hard bits (hard_bits.bin)."
+        ],
+        notes: "Highlight why we output 32-bit float soft symbols via Complex To Real: soft-decision Viterbi decoding provides ~2–2.5 dB coding gain over hard-sliced bits."
+      },
+      {
+        num: 5,
+        title: "Soft-Decision Viterbi FEC, 0x1ACFFC1D Sync & Derandomisation (FEC_CADU_Recovery.py)",
+        visual: "CADU Recovery Report Table + Trellis / LFSR Diagram",
+        bullets: [
+          "64-State Soft Viterbi Decoder: Rate-1/2, K=7 CCSDS code (G1 = 171_oct = 0x79, G2 = 133_oct = 0x5B); auto-locked on symbol phase offset = 1, invert_g2 = False.",
+          "32-Bit Bipolar ASM Synchronization: Correlates decoded bits against 0x1ACFFC1D every 8,192 bits (1,024 bytes), resolving 180° phase ambiguity (16,404 normal, 0 inverted frames).",
+          "CCSDS 255-Byte PN Derandomiser: XORs bytes 4..1023 of every CADU with LFSR h(x) = x⁸ + x⁷ + x⁵ + x³ + 1 (seeded with 0xFF after the 4B ASM).",
+          "Outperforming SatDump: Recovered 16,404 valid SCID 195 CADUs (VCID 1: 671, VCID 2: 288, VCID 3: 1077, VCID 11: 573, VCID 63: 13795), locking 8 frames (1.024 s) earlier than SatDump's 16,396."
+        ],
+        notes: "Point out the AOS primary header bitmask fix: VN = (w>>14)&0x03, SCID = (w>>6)&0xFF, VCID = w&0x3F, which prevented VCID 2 (WV) and VCID 3 (IR1) from colliding."
+      },
+      {
+        num: 6,
+        title: "AOS/M_PDU Protocol Unpacking, Built-In DES-ECB Decryption & Stitching (CADU_IMG.py)",
+        visual: "1024-Byte CADU Byte Map + 9 Reconstructed Grayscale Composites",
+        bullets: [
+          "M_PDU & RS Parity Stripping: Slices strictly frame[12:896] (884B packet zone) and strips frame[896:1024] (128B RS(255,223) I=4 parity tail) so 9-frame packets reassemble cleanly.",
+          "CCSDS Space Packet & CP_PDU Unpacking: Reassembles 8,198B packets via First Header Pointer, strips trailing 2B CRC-16 (pkt[6:-2]) and leading 10B CP_PDU header on first segments → 32 byte-exact .lrit files.",
+          "Built-In Anaconda cryptography DES-ECB Decryption: Uses TripleDES(key_8bytes) mathematical identity D_K(E_K(D_K(C))) = D_K(C) with KMA Key 0xD7 to decrypt all 31 JPEG segments natively.",
+          "Vertical Segment Stitching: Assembles _01.._04 strips into 9 composites (1547×1234 for IMG_ENH_32/33; 1547×926 IR1 and 1547×618 SWIR/WV for partial IMG_ENH_34)."
+        ],
+        notes: "Explain why TripleDES with a single 8-byte key is mathematically identical to Single-Key DES, allowing native decryption in Anaconda without third-party installs."
+      },
+      {
+        num: 7,
+        title: "Multispectral Colorization & Top-Aligned Partial-Scan Merging (Color_Analyse.py)",
+        visual: "1_multispectral_3x4_showcase.jpg + COMPARISON.png",
+        bullets: [
+          "CLAHE Local Contrast Enhancement: Applies 8×8 tile CLAHE (clipLimit = 2.5) with outer-space masking (pixel ≤ 2 → black), mapping IR1 to inferno, WV to RdBu_r, and SWIR to turbo.",
+          "Why IMG_ENH_34 (09:54:10 UTC) Has Different Heights: The 35-min WAV recording ended mid-transmission after 3 segments of IR1 (1547×926) and 2 segments of SWIR/WV (1547×618).",
+          "Top-Aligned Merging Strategy: Because COMS-1 scans North-to-South, row y = 0 is the exact same northern limb across all channels. Slicing [:618, :1547] aligns the top 2 segments without vertical stretching, while RGB_FALSE_COLOR_HYBRID_926.png preserves the 3rd IR1 thermal strip underneath."
+        ],
+        notes: "Show the 3x4 showcase grid and point out how top-alignment prevents geometric squashing on the 09:54:10 UTC partial scan."
+      },
+      {
+        num: 8,
+        title: "Physical Kelvin Radiometric Calibration & Cold Convective Cloud Mask",
+        visual: "2_kelvin_calibration_and_cloud_mask.jpg (Panels 1, 2, 3, 4)",
+        bullets: [
+          "LRIT Header Record Type 3 LUTs: Maps raw counts (1..237) to physical Brightness Temperature (Tb in Kelvin) using an inverted scale (warm surface = low count, cold cloud top = high count).",
+          "Calibrated Temperature Ranges: IR1 (10.8 µm) = 347.50K to 136.41K (Disk Mean: 277.4K / +4.3°C); WV (6.7 µm) = 340.96K to 168.91K (Mean: 238.4K / -34.8°C); SWIR (3.7 µm) = 354.18K to 225.44K (Mean: 289.1K / +15.9°C).",
+          "Cold Convective Cloud-Top Segmentation (IR1): Identifies 7.08%–7.66% of the Earth disk as high-altitude anvil shields (Tb < 235K / -38.15°C, gold) and 1.09%–1.14% as severe overshooting thunderstorm cores (Tb < 215K / -58.15°C, cyan).",
+          "Radiometric Stability: Top-618-row mean temperature stays constant within ±0.10 K across all 30 minutes (IR1: 272.40K → 272.24K → 272.22K)."
+        ],
+        notes: "Contrast uncalibrated 0-255 pixel counts with true physical Kelvin temperatures extracted directly from LRIT Header Record Type 3."
+      },
+      {
+        num: 9,
+        title: "Spatial Information Theory (Shannon Entropy, Sobel Edges) & Optical-Flow Cloud Motion",
+        visual: "2_kelvin_calibration_and_cloud_mask.jpg (Panels 5–6) + 3_temporal_flow_and_diff_IR1.jpg",
+        bullets: [
+          "Shannon Entropy (H = -∑ p_i log2 p_i): IR1 achieves the highest entropy (6.4604 bits) by resolving warm land, mid-level decks, and cold storm tops; SWIR is moderate (5.4937 bits); WV is lowest (4.2985 bits, median count = 221.0) because upper-air moisture blocks surface visibility.",
+          "Sobel Edge Sharpness (||∇I||): IR1 (0.0192) is 7.4× sharper than WV (0.0026) and 2.0× sharper than SWIR (0.0097), resolving coastlines and cellular cumulus.",
+          "Farnebäck Dense Optical Flow (15-Min Intervals): Tracks eastward mid-latitude frontal jet-stream progression in IR1 averaging 1.22 px (09:24→09:39, 95th pct = 3.85 px) and 1.26 px (09:39→09:54, 95th pct = 4.31 px), vs. 0.59–0.62 px in SWIR and 0.02–0.05 px in smooth WV fields."
+        ],
+        notes: "Explain why WV has both the lowest Sobel gradient (0.0026) and smallest optical flow (0.02-0.05 px): 6.7 µm senses diffuse upper-tropospheric humidity waves rather than crisp cloud edges."
+      },
+      {
+        num: 10,
+        title: "Final Project Conclusions & End-to-End Verification Summary",
+        visual: "Complete Pipeline Summary Table & Reconstructed False-Colour Composite",
+        bullets: [
+          "End-to-End SDR Autonomy: Successfully bridged raw RF IQ samples (375 kS/s cs16 WAV) to calibrated multi-band satellite imagery using GNU Radio and Python.",
+          "Superior Demodulation & Sync Performance: Recovered 16,404 valid CADU frames (+8 frames ahead of SatDump's 16,396) with zero inverted frames and 100.00% bit-exact image reconstruction (SSIM = 1.0000).",
+          "Physical & Meteorological Insights: Demonstrated multi-band atmospheric sounding across 10.8 µm (IR1 surface/cloud-top thermal structure), 6.7 µm (WV upper-tropospheric moisture at -35°C), and 3.7 µm (SWIR daytime cloud reflectance) with automated storm-core segmentation and optical-flow wind tracking."
+        ],
+        notes: "Conclude by summarizing how Member A's physical/protocol pipeline and Member B's radiometric/temporal analytics form a complete operational earth-observation ground station."
+      }
+    ];
+
+    let currentNodeId = 1;
+    let currentInspTab = 'what';
+
+    // Render Flowchart Cards
+    function renderFlowchartNodes() {
+      const container = document.getElementById('flowchart-nodes-container');
+      container.innerHTML = PIPELINE_NODES.map((n, idx) => {
+        const isActive = n.id === currentNodeId;
+        return `
+          <button onclick="selectNode(${n.id})" class="node-card group relative flex flex-col justify-between rounded-2xl border ${isActive ? 'node-active border-sky-400' : 'border-slate-800 bg-slate-900/75 hover:border-slate-600'} p-4 text-left shadow-lg">
+            <div>
+              <div class="flex items-center justify-between gap-1">
+                <span class="rounded bg-sky-500/15 px-2 py-0.5 font-mono text-[10px] font-bold text-sky-300">${n.stage}</span>
+                <span class="font-mono text-[10px] text-slate-400">#${n.id}/7</span>
+              </div>
+              <div class="mt-2 font-mono text-xs font-bold text-amber-300 truncate" title="${n.script}">
+                ${n.script}
+              </div>
+              <div class="mt-1 text-sm font-bold text-white leading-snug">
+                ${n.shortTitle}
+              </div>
+            </div>
+            <div class="mt-3 border-t border-slate-800/80 pt-2">
+              <div class="font-mono text-[10px] text-emerald-300 truncate" title="${n.output}">
+                → ${n.output}
+              </div>
+              <div class="mt-1 flex items-center justify-between text-[11px] font-semibold ${isActive ? 'text-sky-300' : 'text-slate-400 group-hover:text-sky-300'}">
+                <span>${isActive ? '● Inspecting Now' : 'Click to Inspect'}</span>
+                <span>→</span>
+              </div>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    // Update Inspector Content
+    function selectNode(id) {
+      currentNodeId = id;
+      renderFlowchartNodes();
+      const node = PIPELINE_NODES.find(n => n.id === id);
+      if (!node) return;
+
+      document.getElementById('insp-stage-badge').textContent = node.stage;
+      document.getElementById('insp-file-badge').textContent = node.script;
+      document.getElementById('insp-output-badge').textContent = 'Output: ' + node.output;
+      document.getElementById('insp-title').textContent = node.fullTitle;
+      document.getElementById('insp-subtitle').textContent = node.subtitle;
+
+      document.getElementById('insp-content-what').innerHTML = node.whatHtml;
+      document.getElementById('insp-content-math').innerHTML = node.mathHtml;
+      document.getElementById('insp-content-data').innerHTML = node.dataHtml;
+    }
+
+    function stepNode(delta) {
+      let nextId = currentNodeId + delta;
+      if (nextId < 1) nextId = PIPELINE_NODES.length;
+      if (nextId > PIPELINE_NODES.length) nextId = 1;
+      selectNode(nextId);
+    }
+
+    function switchInspectorTab(tab) {
+      currentInspTab = tab;
+      ['what', 'math', 'data'].forEach(t => {
+        const btn = document.getElementById('insp-tab-' + t);
+        const pane = document.getElementById('insp-content-' + t);
+        if (t === tab) {
+          btn.className = 'rounded-lg bg-sky-500 px-4 py-2 text-xs font-bold text-slate-950 shadow transition sm:text-sm';
+          pane.classList.remove('hidden');
+        } else {
+          btn.className = 'rounded-lg bg-slate-800/90 px-4 py-2 text-xs font-semibold text-slate-300 hover:bg-slate-700 hover:text-white transition sm:text-sm';
+          pane.classList.add('hidden');
+        }
+      });
+    }
+
+    // Switch Top-Level View
+    function switchMainView(view) {
+      ['flowchart', 'analytics', 'ppt'].forEach(v => {
+        const btn = document.getElementById('view-btn-' + v);
+        const sec = document.getElementById('main-view-' + v);
+        if (v === view) {
+          btn.className = 'rounded-lg bg-sky-500 px-3.5 py-2 text-xs font-semibold text-slate-950 shadow transition sm:text-sm';
+          sec.classList.remove('hidden');
+        } else {
+          btn.className = 'rounded-lg px-3.5 py-2 text-xs font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition sm:text-sm';
+          sec.classList.add('hidden');
+        }
+      });
+    }
+
+    // Render 9-Image Quantitative Metrics Table
+    function filterChannel(ch) {
+      ['ALL', 'IR1', 'SWIR', 'WV'].forEach(c => {
+        const btn = document.getElementById('ch-btn-' + c);
+        if (c === ch) {
+          btn.className = 'rounded-lg bg-sky-500 px-3 py-1.5 text-xs font-bold text-slate-950';
+        } else {
+          btn.className = 'rounded-lg bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-300 hover:bg-slate-700';
+        }
+      });
+
+      const rows = ch === 'ALL' ? IMAGE_METRICS : IMAGE_METRICS.filter(r => r.ch === ch);
+      const tbody = document.getElementById('metrics-table-body');
+      tbody.innerHTML = rows.map(r => {
+        const chBadge = r.ch === 'IR1'
+          ? 'bg-rose-500/15 text-rose-300 border-rose-500/30'
+          : (r.ch === 'SWIR' ? 'bg-amber-500/15 text-amber-300 border-amber-500/30' : 'bg-sky-500/15 text-sky-300 border-sky-500/30');
+        return `
+          <tr class="hover:bg-slate-800/50 transition">
+            <td class="py-3 px-3 font-bold text-white">${r.prod}</td>
+            <td class="py-3 px-3"><span class="rounded border px-2 py-0.5 text-[11px] font-bold ${chBadge}">${r.ch}</span></td>
+            <td class="py-3 px-3">${r.utc}</td>
+            <td class="py-3 px-3">${r.w}×${r.h}</td>
+            <td class="py-3 px-3">${r.mean.toFixed(2)} / ${r.med.toFixed(1)} / ${r.std.toFixed(2)}</td>
+            <td class="py-3 px-3 font-bold text-sky-300">${r.ent.toFixed(4)}</td>
+            <td class="py-3 px-3 font-bold text-amber-300">${r.sobel.toFixed(4)}</td>
+            <td class="py-3 px-3 font-bold text-emerald-300">${r.kMean.toFixed(2)} K (${r.cMean >= 0 ? '+' : ''}${r.cMean.toFixed(2)}°C)</td>
+            <td class="py-3 px-3">${r.kMin.toFixed(2)} / ${r.kMax.toFixed(2)} K</td>
+            <td class="py-3 px-3 font-bold text-purple-300">${r.top618.toFixed(2)} K</td>
+            <td class="py-3 px-3 font-bold text-rose-300">${r.cold235} ${r.cold215 !== '—' ? '/ ' + r.cold215 : ''}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // Render 10-Slide PPT Outline Cards
+    function renderPptSlides() {
+      const container = document.getElementById('ppt-slides-container');
+      container.innerHTML = PPT_SLIDES.map(s => `
+        <div class="flex flex-col justify-between rounded-2xl border border-slate-800 bg-slate-950/80 p-5 shadow-lg">
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="rounded-md bg-sky-500/15 border border-sky-500/30 px-2.5 py-0.5 font-mono text-xs font-bold text-sky-300">SLIDE ${s.num} OF 10</span>
+              <button onclick="copySlide(${s.num})" class="rounded-lg border border-slate-700 bg-slate-800 px-3 py-1 text-xs font-semibold text-slate-200 hover:border-sky-500 hover:text-sky-300 transition">
+                Copy Slide Text
+              </button>
+            </div>
+            <h3 class="mt-3 text-base font-bold text-white leading-snug">${s.title}</h3>
+            <div class="mt-2 rounded-lg border border-amber-500/25 bg-amber-500/10 px-3 py-1.5 font-mono text-[11px] text-amber-300">
+              Visual / Plot to Insert: ${s.visual}
+            </div>
+            <ul class="mt-3 space-y-1.5 text-xs text-slate-300 list-disc pl-4 leading-relaxed">
+              ${s.bullets.map(b => `<li>${b}</li>`).join('')}
+            </ul>
+          </div>
+          <div class="mt-4 border-t border-slate-800/80 pt-3 text-xs text-slate-400">
+            <span class="font-bold text-slate-300">Speaker Note:</span> ${s.notes}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Clipboard Helper (iFrame-safe)
+    function copyTextToClipboard(text, label) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        const toast = document.getElementById('toast');
+        document.getElementById('toast-msg').textContent = label || 'Copied to clipboard!';
+        toast.classList.remove('hidden');
+        toast.classList.add('flex');
+        setTimeout(() => {
+          toast.classList.add('hidden');
+          toast.classList.remove('flex');
+        }, 2500);
+      } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    function copySlide(num) {
+      const s = PPT_SLIDES.find(x => x.num === num);
+      if (!s) return;
+      const text = `SLIDE ${s.num}: ${s.title}\nVisual: ${s.visual}\n\nBullet Points:\n` +
+        s.bullets.map(b => `• ${b}`).join('\n') +
+        `\n\nSpeaker Notes:\n${s.notes}\n`;
+      copyTextToClipboard(text, `Copied Slide ${s.num} to clipboard!`);
+    }
+
+    function copyAllSlides() {
+      const allText = PPT_SLIDES.map(s =>
+        `==================================================\nSLIDE ${s.num}: ${s.title}\nVisual: ${s.visual}\n--------------------------------------------------\n` +
+        s.bullets.map(b => `• ${b}`).join('\n') +
+        `\n\nSpeaker Notes: ${s.notes}`
+      ).join('\n\n');
+      copyTextToClipboard(allText, 'Copied all 10 PPT slides to clipboard!');
+    }
+
+    // Keyboard navigation for Flowchart Nodes
+    window.addEventListener('keydown', (e) => {
+      const flowchartVisible = !document.getElementById('main-view-flowchart').classList.contains('hidden');
+      if (!flowchartVisible) return;
+      if (e.key === 'ArrowRight') stepNode(1);
+      if (e.key === 'ArrowLeft') stepNode(-1);
+    });
+
+    // Initialize on load
+    window.onload = function () {
+      renderFlowchartNodes();
+      selectNode(1);
+      filterChannel('ALL');
+      renderPptSlides();
+    };
+  </script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+# Large raw & intermediate SDR baseband / demodulated binary streams
+*.wav
+*.cf32
+Decoding/iq/
+Decoding/demodulated/
+Decoding/channel_decoded/
+soft_symbols.bin
+hard_bits.bin
+decoded_bits.bin
+
+# Large redundant archives & office binaries
+*.zip
+*.docx
+*.pptx
+
+# Python virtual environments & caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# IDE & OS metadata
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

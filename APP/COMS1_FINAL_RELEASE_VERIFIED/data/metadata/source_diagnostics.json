@@ -1,0 +1,37 @@
+{
+  "source_archive": "Images(1).zip",
+  "lrit_archive": "lrit_files.zip",
+  "observation_times_utc": [
+    "2019-05-12T09:24:10Z",
+    "2019-05-12T09:39:20Z",
+    "2019-05-12T09:54:10Z"
+  ],
+  "composites": 9,
+  "calibration_lut_channels": {
+    "IR1": {
+      "unit": "KELVIN",
+      "header_channel": "IR1",
+      "valid_dn_range": "1..237 (DN 238..255 have zero LUT entries)",
+      "dn0_note": "DN 0 is retained as a separate unclassified category; it is not converted to temperature."
+    },
+    "SWIR": {
+      "unit": "KELVIN",
+      "header_channel": "SWIR",
+      "valid_dn_range": "1..237 (DN 238..255 have zero LUT entries)",
+      "dn0_note": "DN 0 is retained as a separate unclassified category; it is not converted to temperature."
+    },
+    "WV": {
+      "unit": "KELVIN",
+      "header_channel": "WV",
+      "valid_dn_range": "1..237 (DN 238..255 have zero LUT entries)",
+      "dn0_note": "DN 0 is retained as a separate unclassified category; it is not converted to temperature."
+    }
+  },
+  "limitations": [
+    "Historical replay, not live weather.",
+    "The GEOS sweep-y navigation transform is implemented and numerically cross-checked against PROJ; independent coastline/control-point validation remains outstanding.",
+    "Cloud fraction is not claimed; only the provisional LUT-mapped IR1 pixel-threshold fraction is reported.",
+    "No wind, surface relative humidity, cloud-top height, atmospheric profile, or rainfall retrieval is produced.",
+    "Image pixel preservation against an independent decoder has not yet been demonstrated."
+  ]
+}

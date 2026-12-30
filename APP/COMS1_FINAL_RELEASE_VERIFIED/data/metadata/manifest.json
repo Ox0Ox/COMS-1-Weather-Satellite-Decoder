@@ -1,0 +1,110 @@
+[
+  {
+    "id": "IMG_ENH_32_IR1_20190512_092410_COMPOSITE",
+    "image": "IMG_ENH_32_IR1_20190512_092410_COMPOSITE.png",
+    "image_id": 32,
+    "channel": "IR1",
+    "date": "20190512",
+    "time": "092410",
+    "timestamp_utc": "20190512T092410Z",
+    "width": 1547,
+    "height": 1234,
+    "mode": "L"
+  },
+  {
+    "id": "IMG_ENH_32_SWIR_20190512_092410_COMPOSITE",
+    "image": "IMG_ENH_32_SWIR_20190512_092410_COMPOSITE.png",
+    "image_id": 32,
+    "channel": "SWIR",
+    "date": "20190512",
+    "time": "092410",
+    "timestamp_utc": "20190512T092410Z",
+    "width": 1547,
+    "height": 1234,
+    "mode": "L"
+  },
+  {
+    "id": "IMG_ENH_32_WV_20190512_092410_COMPOSITE",
+    "image": "IMG_ENH_32_WV_20190512_092410_COMPOSITE.png",
+    "image_id": 32,
+    "channel": "WV",
+    "date": "20190512",
+    "time": "092410",
+    "timestamp_utc": "20190512T092410Z",
+    "width": 1547,
+    "height": 1234,
+    "mode": "L"
+  },
+  {
+    "id": "IMG_ENH_33_IR1_20190512_093920_COMPOSITE",
+    "image": "IMG_ENH_33_IR1_20190512_093920_COMPOSITE.png",
+    "image_id": 33,
+    "channel": "IR1",
+    "date": "20190512",
+    "time": "093920",
+    "timestamp_utc": "20190512T093920Z",
+    "width": 1547,
+    "height": 1234,
+    "mode": "L"
+  },
+  {
+    "id": "IMG_ENH_33_SWIR_20190512_093920_COMPOSITE",
+    "image": "IMG_ENH_33_SWIR_20190512_093920_COMPOSITE.png",
+    "image_id": 33,
+    "channel": "SWIR",
+    "date": "20190512",
+    "time": "093920",
+    "timestamp_utc": "20190512T093920Z",
+    "width": 1547,
+    "height": 1234,
+    "mode": "L"
+  },
+  {
+    "id": "IMG_ENH_33_WV_20190512_093920_COMPOSITE",
+    "image": "IMG_ENH_33_WV_20190512_093920_COMPOSITE.png",
+    "image_id": 33,
+    "channel": "WV",
+    "date": "20190512",
+    "time": "093920",
+    "timestamp_utc": "20190512T093920Z",
+    "width": 1547,
+    "height": 1234,
+    "mode": "L"
+  },
+  {
+    "id": "IMG_ENH_34_IR1_20190512_095410_COMPOSITE",
+    "image": "IMG_ENH_34_IR1_20190512_095410_COMPOSITE.png",
+    "image_id": 34,
+    "channel": "IR1",
+    "date": "20190512",
+    "time": "095410",
+    "timestamp_utc": "20190512T095410Z",
+    "width": 1547,
+    "height": 926,
+    "mode": "L"
+  },
+  {
+    "id": "IMG_ENH_34_SWIR_20190512_095410_COMPOSITE",
+    "image": "IMG_ENH_34_SWIR_20190512_095410_COMPOSITE.png",
+    "image_id": 34,
+    "channel": "SWIR",
+    "date": "20190512",
+    "time": "095410",
+    "timestamp_utc": "20190512T095410Z",
+    "width": 1547,
+    "height": 618,
+    "mode": "L"
+  },
+  {
+    "id": "IMG_ENH_34_WV_20190512_095410_COMPOSITE",
+    "image": "IMG_ENH_34_WV_20190512_095410_COMPOSITE.png",
+    "image_id": 34,
+    "channel": "WV",
+    "date": "20190512",
+    "time": "095410",
+    "timestamp_utc": "20190512T095410Z",
+    "width": 1547,
+    "height": 618,
+    "mode": "L"
+  }
+]

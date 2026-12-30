@@ -1,0 +1,14 @@
+COMS-1 LRIT PART 1 (MEMBER A) CADU RECOVERY REPORT
+==================================================
+Total Recovered CADUs      : 16404
+Output File Size (Bytes)   : 16,797,696
+Frame Length (Bytes)       : 1024 (4B ASM + 1020B Derandomised AOS Frame)
+Viterbi Alignment & G2 Inv : offset=1, invert_g2=False
+Normal / Inverted Frames   : 16404 normal, 0 inverted
+
+DETECTED (VERSION, SCID, VCID) FRAME COUNTS:
+  VN=1 | SCID=195 | VCID= 1 :    671 frames
+  VN=1 | SCID=195 | VCID= 2 :    288 frames
+  VN=1 | SCID=195 | VCID= 3 :   1077 frames
+  VN=1 | SCID=195 | VCID=11 :    573 frames
+  VN=1 | SCID=195 | VCID=63 :  13795 frames

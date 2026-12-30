@@ -1,0 +1,2 @@
+filename,channels,sample_rate_hz,sample_format,num_samples,duration_seconds,i_mean_int16,q_mean_int16,i_dc_offset_norm,q_dc_offset_norm,i_rms_norm,q_rms_norm,i_peak_norm,q_peak_norm,clipped_samples,iq_correlation
+COMS-1.wav,2,375000,16-bit signed PCM (cs16),787612160,2100.2991,-0.0012,-0.0028,-0.0,-0.0,0.20715,0.20734,0.43967,0.44241,0,8.8e-05

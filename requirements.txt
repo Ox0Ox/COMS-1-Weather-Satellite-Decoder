@@ -1,0 +1,12 @@
+# Python dependencies for the COMS-1 SDR inspection, decoding & analysis scripts
+# (Steps 2, 3, 5, 6, and 7; Step 4 additionally requires GNU Radio 3.10+)
+# For the Step 8 web application, see APP/COMS1_FINAL_RELEASE_VERIFIED/requirements.txt
+
+numpy>=1.26
+scipy>=1.11
+pandas>=2.0
+matplotlib>=3.8
+Pillow>=10.0
+cryptography>=42.0
+opencv-python>=4.9
+scikit-image>=0.22
