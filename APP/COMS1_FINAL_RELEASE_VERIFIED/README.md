@@ -238,4 +238,3 @@ Start the application using the existing `run_windows.bat` or the documented Uvi
 - **Cloud-motion compass:** animated compass display is driven by selected high-confidence apparent image-feature displacement vectors. It represents image displacement direction, not atmospheric wind direction or a live weather instrument.
 - Visible explanatory/limitation note panels were removed from the main interface as requested. Technical limitations remain documented here and in API metadata.
 - The IR1 diagnostic threshold is displayed as −38.15 °C (equivalent to 235 K); underlying calculations retain the source threshold in Kelvin.
-- Footer branding: “This is the property of Velvox pvt. ltd.”
